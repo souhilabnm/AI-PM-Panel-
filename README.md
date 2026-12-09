@@ -1,10 +1,10 @@
 # PM Panel
 
-A local panel for product managers to **trace, evaluate and cost an AI chatbot** — any chatbot.
-Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
+A local panel for product managers, and people learning evals, to **trace, evaluate and cost an AI agent**: a chatbot, a grader, a school assistant or an agent inside a program.
+Connect your agent's code, bring in its traces, review them, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: private preview for colleagues (milestones M0–M7 done).
+> Status: private preview for colleagues (milestones M0–M7 and M9–M11 done; M8 installers on the `desktop` branch).
 
 **Two ways to use it**
 - **From the code** (this `main` branch): clone, `npm install`, `npm run dev`. For people comfortable with a terminal, or who want to change the panel.
@@ -27,13 +27,32 @@ Open http://localhost:3100 and create a project for your chatbot, or import a `.
 
 For daily use, `npm run build` once, then `npm start`: it is faster than `npm run dev`. To update later: `git pull`, `npm install`, and `npm run build` again.
 
-**First steps in a new project**
-1. **Settings:** upload your `bot.yaml` (start from [`examples/bot.yaml`](examples/bot.yaml)) and your system prompt.
-2. **Import:** drop your traces or chat logs, or point your bot's OpenTelemetry exporter at the panel.
-3. **Setup:** accept, edit or reject what the panel proposes (prices, roles, guardrails, criteria).
-4. **Review** a few conversations, then set up the **Judge** with a model of your choice.
+**First steps in a new project:** follow **Your path** on the Overview. It always shows the next step and why it matters.
+1. **Connect:** give the panel your agent's folder or a zip. It finds the prompt, models, guardrails and address and drafts `agent.yaml` for you to check. Try it on [`examples/sample-grader`](examples/sample-grader). (Or upload a `bot.yaml` by hand in Settings; see [`examples/bot.yaml`](examples/bot.yaml).)
+2. **Import:** drop your traces or chat logs, or point your agent's OpenTelemetry exporter at the panel.
+3. **Review** about 20 traces yourself, then group the failures into tags (error analysis).
+4. **Judge:** turn your top failures into criteria, choose a model, and check the judge agrees with you.
+5. **Test runs:** upload a golden test set and run it after every change.
 
 **Keys** for the judge and the simulated customer go in `.env.local` (copy `.env.example`), then restart the panel. They never leave your machine and are never put in an exported project.
+
+## Claude Code: guide, connect, customize
+
+The panel ships three [Claude Code](https://claude.com/claude-code) skills in [`claude/skills`](claude/skills). Install them from the **Connect** page (they are copied to `~/.claude/skills`), or copy the folders yourself.
+
+- **pm-panel-connect**: run it in your agent's folder. It reads the code (never `.env` files, keys or databases), writes `agent.yaml`, sends it to the panel, can convert logs into traces, and drafts a golden test set for you to check. It asks before changing your agent.
+- **pm-panel-guide**: your coach. It reads where you are (`GET /api/p/<id>/status`) and explains the next step: error analysis, failure tags, judge criteria, calibration, test runs.
+- **pm-panel-customize**: shapes the panel for your agent without touching its code.
+
+Using the panel as it is stays fully supported; Claude Code is optional.
+
+## Customizing
+
+Each project can have a `custom/` folder (in its data folder; Settings shows where):
+- `panel.yaml`: your agent's words (e.g. "graded answers" instead of "conversations"), hidden or renamed pages, a note on the overview.
+- `pages/<name>.yaml`: extra pages made of tiles, charts, tables and text. Each widget's data is one read-only SQL query on the project's database.
+
+Files are checked before they apply; a broken file is shown in Settings and ignored. They survive updates, travel with an exported project, and **Restore default** removes them.
 
 ## How it works
 

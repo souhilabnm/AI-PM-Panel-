@@ -9,6 +9,9 @@ import { z } from "zod";
 import { dataDir, projectDir } from "@/lib/paths";
 import { closeProjectDb, projectDb } from "@/db/project-db";
 import { settings } from "@/db/project-schema";
+import { isTimeZone } from "@/lib/timezone";
+
+export { isTimeZone };
 
 export const ProjectInput = z.object({
   name: z.string().trim().min(1, "Give the project a name").max(80, "Keep the name under 80 characters"),
@@ -49,15 +52,6 @@ function writeRegistry(reg: RegistryFile) {
   fs.renameSync(tmp, registryPath());
 }
 
-export function isTimeZone(tz: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function slug(name: string): string {
   const s = name.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-").slice(0, 40);
   return s || "project";
@@ -87,6 +81,17 @@ export function createProject(input: ProjectInput, now = new Date()): Project {
   reg.projects.push(project);
   writeRegistry(reg);
   return project;
+}
+
+/** Changes a project's name, description or timezone. */
+export function updateProject(id: string, patch: Partial<Pick<Project, "name" | "description" | "timezone">>): Project | null {
+  const reg = readRegistry();
+  const p = reg.projects.find((x) => x.id === id);
+  if (!p) return null;
+  if (patch.timezone !== undefined && !isTimeZone(patch.timezone)) throw new Error("Unknown timezone");
+  Object.assign(p, Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)));
+  writeRegistry(reg);
+  return p;
 }
 
 /** Removes the project from the registry and deletes its folder. */

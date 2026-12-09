@@ -23,6 +23,7 @@ export const traces = sqliteTable("traces", {
 export const spans = sqliteTable("spans", {
   id: text("id").primaryKey(),
   traceId: text("trace_id").notNull(),
+  externalId: text("external_id"), // the span's id in the source (OTel span id, or a hash for chat logs); de-duplicates re-imports
   parentId: text("parent_id"),
   type: text("type", { enum: ["turn", "llm", "tool", "retrieval", "guardrail", "reply", "other"] }).notNull(),
   name: text("name").notNull(),
@@ -40,7 +41,7 @@ export const spans = sqliteTable("spans", {
   detail: text("detail", { mode: "json" }), // normalized inputs / outputs
   raw: text("raw", { mode: "json" }), // original attributes, kept for re-mapping
   at: text("at").notNull(),
-}, (t) => [index("spans_trace_at_idx").on(t.traceId, t.at)]);
+}, (t) => [index("spans_trace_at_idx").on(t.traceId, t.at), uniqueIndex("spans_external_idx").on(t.traceId, t.externalId)]);
 
 /** Prices per model, with the date they apply from (old traces keep old prices). USD per 1M tokens. */
 export const prices = sqliteTable("prices", {
@@ -53,6 +54,7 @@ export const prices = sqliteTable("prices", {
   longPromptAbove: integer("long_prompt_above"),
   longPromptMultiplier: real("long_prompt_multiplier"),
   effectiveFrom: text("effective_from").notNull(),
+  origin: text("origin", { enum: ["profile", "pm"] }).notNull().default("profile"),
   createdAt: text("created_at").notNull(),
 });
 

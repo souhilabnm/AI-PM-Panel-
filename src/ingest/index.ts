@@ -1,0 +1,73 @@
+/** Entry point for every way traces come in: pick the format, read the profile's mapping, store, report. Server only. */
+import { activeProfile } from "@/profile/store";
+import { parseChatCsv, parseChatJsonl } from "./chatlog";
+import { isOtlp, parseOtlpRequests, parseOtlpText } from "./otlp";
+import { storeImport, type ImportMeta, type ImportReport } from "./store";
+import type { MappingOptions, ParseResult } from "./types";
+
+export type Format = "otlp" | "chat-jsonl" | "chat-csv";
+export const FORMAT_LABEL: Record<Format, string> = {
+  otlp: "OpenTelemetry / OpenInference (OTLP JSON)",
+  "chat-jsonl": "Chat log (JSONL)",
+  "chat-csv": "Chat log (CSV)",
+};
+
+export class ImportError extends Error {}
+
+/** Detects the format from the file name and the first record. */
+export function detectFormat(fileName: string, text: string): Format {
+  const name = fileName.toLowerCase();
+  if (name.endsWith(".csv")) return "chat-csv";
+  const trimmed = text.trim();
+  if (!trimmed) throw new ImportError("The file is empty.");
+  let first: unknown;
+  try {
+    first = JSON.parse(trimmed);
+  } catch {
+    const line = trimmed.split(/\r?\n/).find((l) => l.trim());
+    try { first = JSON.parse(line!); } catch { throw new ImportError("Not JSON, JSONL or CSV. Supported: OTLP JSON, chat log JSONL, chat log CSV."); }
+  }
+  if (isOtlp(first)) return "otlp";
+  const obj = (Array.isArray(first) ? first[0] : first) as Record<string, unknown> | undefined;
+  if (obj && typeof obj === "object" && "context" in obj && "span_kind" in obj)
+    throw new ImportError("This looks like a Phoenix span export. Phoenix exports are not supported yet — export the traces as OTLP JSON instead.");
+  return "chat-jsonl";
+}
+
+export function mappingFor(projectId: string): MappingOptions {
+  const p = activeProfile(projectId)?.profile;
+  return {
+    conversationIdKey: p?.trace_mapping?.conversation_id,
+    roleBySpanName: p?.trace_mapping?.role_by_span_name,
+    roleByModel: Object.fromEntries((p?.models ?? []).map((m) => [m.id, m.role])),
+  };
+}
+
+function parse(format: Format, text: string, mapping: MappingOptions): ParseResult {
+  if (format === "otlp") return parseOtlpText(text, mapping);
+  if (format === "chat-csv") return parseChatCsv(text);
+  const trimmed = text.trim();
+  // A JSON array of chat rows is read like JSONL.
+  if (trimmed.startsWith("[")) {
+    try {
+      const arr = JSON.parse(trimmed);
+      if (Array.isArray(arr)) return parseChatJsonl(arr.map((r) => JSON.stringify(r)).join("\n"));
+    } catch { /* fall through to JSONL errors */ }
+  }
+  return parseChatJsonl(text);
+}
+
+export function importText(projectId: string, fileName: string, text: string, format?: Format): { importId: string; report: ImportReport } {
+  const f = format ?? detectFormat(fileName, text);
+  const mapping = mappingFor(projectId);
+  // Recorded even when nothing could be read, so the PM sees the errors in the import history.
+  return storeImport(projectId, parse(f, text, mapping), { way: "file", format: f, fileName });
+}
+
+/** Live receiver: one OTLP/JSON export request from a bot's exporter. */
+export function importLiveOtlp(projectId: string, body: unknown): { importId: string; report: ImportReport } {
+  if (!isOtlp(body)) throw new ImportError("Expected an OTLP/JSON ExportTraceServiceRequest with resourceSpans.");
+  const parsed = parseOtlpRequests(Array.isArray(body) ? body : [body as object], mappingFor(projectId));
+  const meta: ImportMeta = { way: "live", format: "otlp", fileName: null };
+  return storeImport(projectId, parsed, meta);
+}

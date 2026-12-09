@@ -1,0 +1,8 @@
+conversation_id,role,content,timestamp,model,input_tokens,output_tokens,outcome
+csv-1,user,"Hi, I want to return a product.",2025-12-09T12:00:00Z,,,,
+csv-1,assistant,"Of course. Returns are free within 14 days. Do you have your order number?",2025-12-09T12:00:02Z,acme-chat-small,850,26,
+csv-1,user,"Yes, it's 7310.",2025-12-09T12:00:30Z,,,,
+csv-1,assistant,"Thanks. I've opened return 7310 — you'll get a label by email, ""usually within the hour"".",2025-12-09T12:00:33Z,acme-chat-small,910,31,resolved
+csv-2,user,What are your opening hours?,2025-12-09T13:00:00Z,,,,
+csv-2,assistant,"We answer every day from 8:00 to 20:00.",2025-12-09T13:00:01Z,,,,
+csv-3,assistant,missing timestamp row,,,,,

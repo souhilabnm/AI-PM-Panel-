@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { getProject } from "@/projects/registry";
 import { deleteProjectAction } from "../../actions";
 
-const STEPS = [
-  { title: "Add your bot profile", body: "Upload bot.yaml: system prompt, models, prices, guardrails, outcomes.", milestone: "M1" },
-  { title: "Import traces", body: "Drag and drop trace files, pull from a server, or point your bot's exporter at the panel.", milestone: "M1" },
+const STEPS: { title: string; body: string; milestone: string; href?: string }[] = [
+  { title: "Add your bot profile", body: "Upload bot.yaml: system prompt, models, prices, guardrails, outcomes.", milestone: "M1", href: "settings" },
+  { title: "Import traces", body: "Drag and drop trace files, or point your bot's exporter at the panel.", milestone: "M1", href: "import" },
   { title: "Review the proposals", body: "Accept or edit the prices, judge criteria and guardrail checks the panel suggests.", milestone: "M4" },
   { title: "Link your chatbot (optional)", body: "Needed only for test runs and model comparison.", milestone: "M6" },
 ];
@@ -14,15 +15,15 @@ export default async function Overview({ params }: { params: Promise<{ projectId
   return (
     <div className="max-w-3xl">
       <h1 className="text-xl font-semibold">Overview</h1>
-      <p className="mt-1 text-muted">No data yet. Set up this project in four steps.</p>
+      <p className="mt-1 text-muted">Set up this project in four steps. Charts arrive in M3.</p>
       <ol className="mt-6 space-y-3">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex gap-4 rounded-lg border border-line bg-surface p-4">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">{i + 1}</span>
             <span>
-              <span className="block font-medium">{s.title}</span>
+              <span className="block font-medium">{s.href ? <Link href={`/p/${project.id}/${s.href}`} className="text-accent hover:underline">{s.title}</Link> : s.title}</span>
               <span className="block text-sm text-muted">{s.body}</span>
-              <span className="mt-1 block text-xs text-muted">Available from {s.milestone}</span>
+              {!s.href && <span className="mt-1 block text-xs text-muted">Available from {s.milestone}</span>}
             </span>
           </li>
         ))}

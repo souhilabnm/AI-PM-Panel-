@@ -4,7 +4,7 @@ A local panel for product managers to **trace, evaluate and cost an AI chatbot**
 Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: early (milestone M0 — skeleton). Private preview for colleagues. See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
+> Status: early (milestone M1 — profile and trace import). Private preview for colleagues. See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Quick start
 
@@ -27,12 +27,23 @@ Open http://localhost:3100 and create a project for your chatbot.
 - **The panel proposes, you confirm:** prices, judge criteria and guardrail checks are suggested from your profile and traces; nothing turns on until you accept it.
 - **No default model:** you choose the provider and model for the judge and bring your own API key (`.env.local`, see `.env.example`).
 
+## Importing traces
+
+| Way in | Format |
+|---|---|
+| Drag and drop | **OTLP JSON** (OpenTelemetry, OpenInference / Phoenix attributes), one request, an array, or JSONL from the file exporter |
+| Drag and drop | **Chat log JSONL or CSV**: one row per message — `conversation_id, role, content, timestamp`, optional `model, input_tokens, output_tokens, latency_ms, language, outcome` |
+| Live | OTLP over HTTP with **JSON** encoding to `http://localhost:3100/api/p/<project-id>/otlp/v1/traces` (the Import page shows the exact address). Protobuf is not supported yet. |
+
+Samples are in [`examples/traces`](examples/traces). Every import gives a report: what came in, what is missing and which features that turns off, fields the panel did not map, and problems by line.
+Cost is only computed from real token counts and the prices in your `bot.yaml` — never estimated.
+
 ## Roadmap
 
 | Milestone | What you get |
 |---|---|
 | M0 | Projects and the empty panel ✅ |
-| M1 | Bot profile, trace import, import report |
+| M1 | Bot profile, trace import, import report ✅ |
 | M2 | Conversations, review, failure tags |
 | M3 | Cost, metrics, overview |
 | M4 | Guardrail checks, setup proposals |

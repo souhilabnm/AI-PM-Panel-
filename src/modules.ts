@@ -8,7 +8,7 @@ export type PanelModule = {
 
 export const MODULES: PanelModule[] = [
   { slug: "", label: "Overview", milestone: "M3", summary: "Volume, pass rate, cost and guardrail hits at a glance." },
-  { slug: "import", label: "Import", milestone: "M1", summary: "Drag and drop trace files, pull from a server, or receive traces live." },
+  { slug: "import", label: "Import", milestone: "M1", summary: "Drag and drop trace files, or receive traces live." },
   { slug: "conversations", label: "Conversations", milestone: "M2", summary: "Every conversation with its turns, model calls, tools, retrieval and guardrails." },
   { slug: "review", label: "Review", milestone: "M2", summary: "Mark conversations pass or fail, write notes and group failures into tags." },
   { slug: "metrics", label: "Metrics", milestone: "M3", summary: "The metrics you choose, with your thresholds." },

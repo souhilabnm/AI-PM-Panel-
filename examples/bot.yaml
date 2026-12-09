@@ -7,13 +7,16 @@ system_prompt:
   file: prompts/system.md       # or: text: "You are…"
   version: v1
 models:
-  - id: provider/model-name     # the model your bot uses in production
+  - id: acme/acme-chat-small    # the models your bot uses in production
     role: chatbot               # chatbot | rewrite | router | embedding | other
-prices:                         # USD per 1M tokens — copy from your provider's price page
-  - model: provider/model-name
-    input: 0.0
-    output: 0.0
-    effective_from: 2026-12-01
+  - id: acme/acme-chat-large
+    role: chatbot
+prices:                         # USD per 1M tokens. Example numbers — copy yours from your provider's price page.
+  - model: acme/acme-chat-small
+    input: 1.0
+    output: 4.0
+    effective_from: 2025-01-01
+  # acme-chat-large has no price on purpose: the import report shows it as unpriced.
 cost_cap_per_conversation_usd: 0.05
 guardrails:
   - id: no-competitor-names

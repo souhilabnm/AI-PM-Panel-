@@ -1,0 +1,7 @@
+{"conversation_id": "chat-501", "role": "system", "content": "You are the Acme support assistant. Answer order and delivery questions. Never give medical advice.", "timestamp": "2025-12-09T10:00:00Z"}
+{"conversation_id": "chat-501", "role": "user", "content": "Do you deliver to Oran?", "timestamp": "2025-12-09T10:00:01Z", "language": "en"}
+{"conversation_id": "chat-501", "role": "assistant", "content": "Yes, we deliver to Oran in 2 to 4 working days.", "timestamp": "2025-12-09T10:00:03Z", "model": "acme-chat-small", "input_tokens": 900, "output_tokens": 30, "latency_ms": 1800}
+{"conversation_id": "chat-501", "role": "user", "content": "How much is shipping?", "timestamp": "2025-12-09T10:01:00Z"}
+{"conversation_id": "chat-501", "role": "assistant", "content": "Shipping is free above 5,000 DZD.", "timestamp": "2025-12-09T10:01:02Z", "model": "acme-chat-small", "input_tokens": 960, "output_tokens": 22, "outcome": "resolved"}
+{"conversation_id": "chat-502", "role": "user", "content": "Bonjour, ma commande est en retard.", "timestamp": "2025-12-09T11:00:00Z", "language": "fr", "channel": "web"}
+{"conversation_id": "chat-502", "role": "assistant", "content": "Désolé pour le retard. Pouvez-vous me donner votre numéro de commande ?", "timestamp": "2025-12-09T11:00:02Z", "model": "acme-chat-large", "input_tokens": 700, "output_tokens": 28, "channel": "web"}

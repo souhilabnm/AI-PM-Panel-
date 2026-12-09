@@ -4,6 +4,8 @@ import { prices } from "@/db/project-schema";
 import { activeProfile, activePrompt } from "@/profile/store";
 import { getProject } from "@/projects/registry";
 import { ProfileForm } from "./profile-form";
+import { RestoreDefault } from "./custom-panel";
+import { customDir, listFiles, loadCustom } from "@/custom/store";
 import { btn, PageHeader, Panel, SectionTitle, TitleBadge } from "@/ui/ui";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +19,35 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
   const prompt = activePrompt(projectId);
   const priceRows = projectDb(projectId).select().from(prices).orderBy(asc(prices.model), asc(prices.effectiveFrom)).all();
   const p = active?.profile;
+  const customFiles = listFiles(projectId);
+  const customIssues = loadCustom(projectId).issues;
 
   return (
     <>
       <PageHeader title="Settings" description={"Your bot profile tells the panel what your chatbot is: prompt, models, prices, guardrails and outcomes."} />
+
+      <Panel title="Customization" right={customFiles.length ? <TitleBadge tone="info">{customFiles.length} file{customFiles.length === 1 ? "" : "s"}</TitleBadge> : <TitleBadge>standard panel</TitleBadge>}>
+        <p className="mb-3 text-sm text-phx-text max-w-3xl">
+          Shape the panel for this agent: its own words, hidden or renamed pages, extra pages with your own numbers. Ask Claude Code (skill <code className="font-mono">pm-panel-customize</code>), or edit the files in <code className="font-mono break-all">{customDir(projectId)}</code>. They survive updates and travel with an exported project.
+        </p>
+        {customFiles.length > 0 && (
+          <ul className="mb-3 divide-y divide-phx-line rounded-lg border border-phx-line text-sm">
+            {customFiles.map((f) => (
+              <li key={f.path} className="flex items-center gap-3 px-3 py-2">
+                <code className="flex-1 font-mono">{f.path}</code>
+                {customIssues.some((i) => i.file === f.path) && <span className="text-xs text-phx-bad">ignored: has errors</span>}
+                <RestoreDefault projectId={projectId} file={f.path} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {customIssues.length > 0 && (
+          <ul role="alert" className="mb-3 rounded-xl bg-phx-bad-soft px-4 py-3 text-sm space-y-1">
+            {customIssues.map((i, k) => <li key={k}><span className="font-mono">{i.file}{i.line != null ? `:${i.line}` : ""}</span> {i.message}</li>)}
+          </ul>
+        )}
+        {customFiles.length > 0 && <RestoreDefault projectId={projectId} />}
+      </Panel>
 
       <Panel title="Bot profile" right={active ? <TitleBadge tone="ok">{active.version} active</TitleBadge> : <TitleBadge>none yet</TitleBadge>}>
         <p className="mb-4 text-sm text-phx-text">

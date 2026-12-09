@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProject } from "@/projects/registry";
-import { activeProfile } from "@/profile/store";
+import { projectStatus } from "@/learn/path";
+import { loadCustom } from "@/custom/store";
 import { listTags } from "@/review/store";
 import { costSummary } from "@/analytics/cost";
 import { conversationRows, measureMetrics } from "@/analytics/metrics";
@@ -42,23 +43,47 @@ export default async function Overview({ params, searchParams }: { params: Promi
   }
   const days = chartDays(range, [...perDay.keys()], project.timezone).map((date) => ({ date, values: perDay.get(date) ?? {} }));
 
-  const hasProfile = activeProfile(projectId) != null;
-  const steps = [
-    { title: "Add your bot profile", body: "Upload bot.yaml: system prompt, models, prices, guardrails, outcomes.", done: hasProfile, href: "settings" },
-    { title: "Import traces", body: "Drag and drop trace files, or point your bot's exporter at the panel.", done: rows.length > 0 || cost.calls > 0, href: "import" },
-    { title: "Review conversations", body: "Mark them pass or fail, say why, and group failures into tags.", done: reviewed > 0, href: "review" },
-  ];
-  const setupLeft = steps.some((s) => !s.done);
+  const status = projectStatus(projectId);
+  const note = loadCustom(projectId).panel.note;
+  const doneCount = status.steps.filter((s) => s.done).length;
 
   return (
     <>
       <PageHeader title="Overview" description={project.description || "Where this chatbot stands. Open a tile for the detail."} />
+      {note && <p className="mb-4 max-w-3xl whitespace-pre-line rounded-xl bg-phx-tile px-4 py-3 text-sm text-phx-text">{note}</p>}
       <div className="mb-6"><RangePicker base={base} range={range} /></div>
 
       {below.length > 0 && (
         <Banner action={<Link href={`${base}/metrics${q}`} className={btn.secondary}>Open metrics</Link>}>
           {below.length === 1 ? "1 metric is" : `${below.length} metrics are`} below target: {below.map((m) => m.def.name).join(", ")}.
         </Banner>
+      )}
+
+      {status.next && (
+        <section className="mb-6 rounded-xl border border-phx-line bg-phx-panel">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3">
+            <h2 className="text-[15px] font-medium text-phx-fg">Your path · {doneCount} of {status.steps.length} done</h2>
+            <span className="text-xs text-phx-muted">Stuck? Ask Claude Code: &quot;use pm-panel-guide on this project&quot;</span>
+          </div>
+          <ol className="mt-2 divide-y divide-phx-line">
+            {status.steps.map((s, i) => {
+              const current = s.id === status.next!.id;
+              return (
+                <li key={s.id} className={`flex items-start gap-3 px-4 py-2.5 ${current ? "bg-phx-bg" : ""}`}>
+                  <span className={`mt-0.5 w-6 h-6 shrink-0 grid place-items-center rounded-full text-xs ${s.done ? "bg-phx-ok-soft text-phx-ok" : current ? "bg-phx-brand text-white" : "bg-phx-hover text-phx-text"}`}>
+                    {s.done ? <Icon name="check" className="w-3.5 h-3.5" /> : i + 1}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <Link href={`${base}/${s.page}`} className={`block hover:underline ${s.done ? "text-phx-muted" : "text-phx-fg"}`}>{s.title}</Link>
+                    {current && <span className="block text-sm text-phx-text">{s.now}</span>}
+                    {current && <span className="block text-xs text-phx-muted">Why: {s.why}</span>}
+                  </span>
+                  {current && <Link href={`${base}/${s.page}`} className={btn.small}>Open</Link>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       )}
 
       <Tiles cols={5}>
@@ -107,26 +132,6 @@ export default async function Overview({ params, searchParams }: { params: Promi
           </div>
         </section>
       </div>
-
-      {setupLeft && (
-        <>
-          <SectionTitle>Set up</SectionTitle>
-          <ol className="rounded-xl border border-phx-line divide-y divide-phx-line">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex items-start gap-3 px-4 py-3">
-                <span className={`w-6 h-6 shrink-0 grid place-items-center rounded-full text-xs ${s.done ? "bg-phx-ok-soft text-phx-ok" : "bg-phx-hover text-phx-text"}`}>
-                  {s.done ? <Icon name="check" className="w-3.5 h-3.5" /> : i + 1}
-                </span>
-                <span className="flex-1 min-w-0">
-                  <Link href={`${base}/${s.href}`} className="block text-phx-fg hover:underline">{s.title}</Link>
-                  <span className="block text-xs text-phx-muted">{s.body}</span>
-                </span>
-                {!s.done && <Link href={`${base}/${s.href}`} className={btn.small}>Open</Link>}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
 
       <SectionTitle>Project</SectionTitle>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">

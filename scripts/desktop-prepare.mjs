@@ -23,6 +23,7 @@ copy(`${dist}/static`, `${dist}/static`);
 if (fs.existsSync(path.join(root, "public"))) copy("public", "public");
 copy("drizzle", "drizzle");
 copy("examples", "examples");
+copy("claude", "claude"); // the Claude Code skills the panel installs (src/claude/skills.ts reads claude/skills)
 // The tracer misses better-sqlite3's prebuilt binaries (loaded by a computed path): ship the whole package.
 fs.rmSync(path.join(out, "node_modules", "better-sqlite3"), { recursive: true, force: true });
 copy("node_modules/better-sqlite3", "node_modules/better-sqlite3");

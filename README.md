@@ -8,7 +8,7 @@ Everything stays on your machine.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 20 or newer (the LTS version is fine) and [Git](https://git-scm.com). The repository is private: ask its owner to add your GitHub account first.
+You need [Node.js](https://nodejs.org) 22 or newer (the current LTS is fine) and [Git](https://git-scm.com). The repository is private: ask its owner to add your GitHub account first.
 
 ```bash
 git clone https://github.com/souhilabnm/AI-PM-Panel-.git
@@ -100,7 +100,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 
 ## Troubleshooting
 
-- **`npm install` fails on `better-sqlite3`:** use a Node.js LTS version (20, 22 or 24). On Windows it downloads a ready-made build; if that fails, install the "Desktop development with C++" tools from Visual Studio Build Tools and retry.
+- **`npm install` fails on `better-sqlite3`:** check `node -v` is 22 or newer and that the repository's `.npmrc` is there (it stops npm from compiling the database module, which would need Visual Studio build tools on Windows). Then delete `node_modules` and run `npm install` again.
 - **Port 3100 is in use:** `npx next dev -p 3101` (or `npx next start -p 3101`). Live OTLP export then goes to the new port.
 - **The judge says a key is missing:** add it to `.env.local` under the name shown on the Judge page, then restart the panel.
 - **Test runs can't reach the bot:** "Check the link" on the Test runs page shows the error; check `endpoint.url` in `bot.yaml` and that the bot is running.

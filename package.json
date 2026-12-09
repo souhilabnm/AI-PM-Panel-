@@ -4,7 +4,7 @@
   "private": true,
   "description": "Local observability, evaluation and cost panel for any AI chatbot, built for product managers.",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "next dev -p 3100",

@@ -1,7 +1,9 @@
 /**
  * Messages-list JSON: one conversation per object, the way most SDKs keep chat state.
  *   { "id": "...", "messages": [ { "role": "user", "content": "..." }, ... ] }
- * Also read: the list under `state.messages` or `conversation.messages`, a JSON array of such objects, and
+ * Also read: the list under `state.messages` or `conversation.messages`, a request / response pair
+ * ({ "request": { "messages" }, "response": { "messages" } }, as logged by many API wrappers and course datasets),
+ * a JSON array of such objects, and
  * content given as parts (text, tool-call, tool-result, as in the OpenAI, Anthropic and Vercel AI SDK formats).
  * Optional, at the top level or under `state`: language, model / modelId, outcome, timestamp / created_at,
  * and a final reply the list does not hold (reply, answer, output, response or terminal.text).
@@ -22,7 +24,21 @@ function holder(rec: unknown): Obj | null {
     const inner = rec[k];
     if (isObj(inner) && Array.isArray(inner.messages)) return inner;
   }
-  return null;
+  return requestResponse(rec);
+}
+
+const msgs = (v: unknown): unknown[] | null => (isObj(v) && Array.isArray(v.messages) ? v.messages : null);
+const hasRole = (list: unknown[], role: string) => list.some((x) => isObj(x) && x.role === role);
+
+/**
+ * { request: { messages }, response: { messages } }: the response often repeats the whole conversation (system, user,
+ * assistant); when it holds only the new reply, the request's messages come first.
+ */
+function requestResponse(rec: Obj): Obj | null {
+  const req = msgs(rec.request), res = msgs(rec.response);
+  if (!req && !res) return null;
+  const messages = res && hasRole(res, "user") ? res : [...(req ?? []), ...(res ?? [])];
+  return { ...(isObj(rec.response) ? rec.response : {}), messages };
 }
 
 /** True when the parsed file is one messages-list object or an array of them. */

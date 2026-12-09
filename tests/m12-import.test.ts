@@ -51,6 +51,45 @@ describe("messages-list JSON", () => {
     expect(types).toContain("reply");
   });
 
+  // A request / response pair (course datasets, API wrappers): the response repeats the whole conversation.
+  const pair = (response: unknown[]) => JSON.stringify({
+    request: { messages: [{ role: "user", content: "need easy dairy free curry recipes" }] },
+    response: { messages: response },
+    id: "SYN001",
+    open_coding: "",
+  }, null, 2);
+
+  it("reads a request / response pair, with the system prompt kept apart", () => {
+    const text = pair([
+      { role: "system", content: "You are a helpful recipe assistant." },
+      { role: "user", content: "need easy dairy free curry recipes" },
+      { role: "assistant", content: "Here is a dairy-free chicken curry…" },
+    ]);
+    expect(detectFormat("trace_2024-01-15_120012.json", text)).toBe("messages-json");
+    const { report } = importText(pid, "trace_2024-01-15_120012.json", text);
+    expect(report.errorCount).toBe(0);
+    expect(report.conversations.added).toBe(1);
+    expect(report.turns).toBe(1);
+    const db = projectRaw(pid);
+    expect((db.prepare("select external_id from traces").get() as { external_id: string }).external_id).toBe("SYN001");
+    const reply = db.prepare("select detail from spans where type = 'reply'").get() as { detail: string };
+    expect(reply.detail).toContain("dairy-free chicken curry");
+  });
+
+  it("puts the request first when the response holds only the reply", () => {
+    const { report } = importText(pid, "t.json", pair([{ role: "assistant", content: "Try a chickpea curry." }]));
+    expect(report.errorCount).toBe(0);
+    expect(report.turns).toBe(1);
+    const turn = projectRaw(pid).prepare("select detail from spans where type = 'turn'").get() as { detail: string };
+    expect(turn.detail).toContain("dairy free curry");
+  });
+
+  it("says what it looked for when a JSON file has no conversation it can read", () => {
+    expect(() => detectFormat("other.json", JSON.stringify({ items: [{ q: "a", a: "b" }] }, null, 2))).toThrow(/no conversation the panel can read/);
+    // A one-line JSONL file still reads as a chat log.
+    expect(detectFormat("one.jsonl", JSON.stringify({ conversation_id: "c", role: "user", content: "hi", timestamp: "2026-01-01T00:00:00Z" }))).toBe("chat-jsonl");
+  });
+
   it("adds nothing when the same file is imported again", () => {
     const at = new Date("2026-11-19T10:00:00Z");
     importText(pid, "case-1.json", run, undefined, at);

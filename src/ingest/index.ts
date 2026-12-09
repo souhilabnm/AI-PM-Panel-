@@ -26,8 +26,10 @@ export function detectFormat(fileName: string, text: string): Format {
   const trimmed = text.trim();
   if (!trimmed) throw new ImportError("The file is empty.");
   let first: unknown;
+  let wholeFile = false; // the whole file is one JSON value (not JSONL)
   try {
     first = JSON.parse(trimmed);
+    wholeFile = true;
   } catch {
     const line = trimmed.split(/\r?\n/).find((l) => l.trim());
     try { first = JSON.parse(line!); } catch { throw new ImportError("Not JSON, JSONL or CSV. Supported: OTLP JSON, chat log JSONL, chat log CSV."); }
@@ -37,6 +39,13 @@ export function detectFormat(fileName: string, text: string): Format {
   const obj = (Array.isArray(first) ? first[0] : first) as Record<string, unknown> | undefined;
   if (obj && typeof obj === "object" && "context" in obj && "span_kind" in obj)
     throw new ImportError("This looks like a Phoenix span export. Phoenix exports are not supported yet — export the traces as OTLP JSON instead.");
+  // One JSON value over several lines is not a chat log (JSONL wants one row per line): say what was looked for,
+  // instead of failing every line.
+  if (wholeFile && trimmed.split(/\r?\n/).filter((l) => l.trim()).length > 1)
+    throw new ImportError(
+      "This JSON file has no conversation the panel can read. It looks for a messages list (each message with a role and content) " +
+      "at the top level, under state, conversation, chat or session, or as a request / response pair. Other shapes: convert to a chat log (JSONL or CSV).",
+    );
   return "chat-jsonl";
 }
 

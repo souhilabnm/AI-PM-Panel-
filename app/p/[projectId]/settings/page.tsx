@@ -4,7 +4,7 @@ import { prices } from "@/db/project-schema";
 import { activeProfile, activePrompt } from "@/profile/store";
 import { getProject } from "@/projects/registry";
 import { ProfileForm } from "./profile-form";
-import { PageHeader, Panel, SectionTitle, TitleBadge } from "@/ui/ui";
+import { btn, PageHeader, Panel, SectionTitle, TitleBadge } from "@/ui/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +81,20 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
           </details>
         </section>
       )}
+      <SectionTitle>Export this project</SectionTitle>
+      <Panel>
+        <div className="space-y-3 text-sm">
+          <p className="text-phx-text">
+            One <code className="font-mono">.pmpanel</code> file with everything in this project: bot profile, prompt versions, prices, rules, criteria, reviews, traces, runs and settings.
+            Open it on another computer from the projects page. <span className="text-phx-fg">API keys and tokens are never in it</span>: only the names of the variables that hold them, so each person uses their own <code className="font-mono">.env.local</code>.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a href={`/api/p/${project.id}/export`} className={btn.primary} download>Export with conversation text</a>
+            <a href={`/api/p/${project.id}/export?text=0`} className={btn.secondary} download>Export without conversation text</a>
+          </div>
+          <p className="text-xs text-phx-muted">Without text: messages, replies, raw payloads, review notes and reasons, guardrail snippets and judge reasons are left out. Counts, tokens, cost, times, labels and tags stay, and so does your own material (bot.yaml, prompt, criteria, rules, test sets).</p>
+        </div>
+      </Panel>
     </>
   );
 }

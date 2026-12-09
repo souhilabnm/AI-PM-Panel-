@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local observability, evaluation and cost panel for any AI chatbot, built for product managers.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev -p 3100",
     "build": "next build",

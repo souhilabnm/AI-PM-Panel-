@@ -4,11 +4,11 @@ A local panel for product managers to **trace, evaluate and cost an AI chatbot**
 Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: early (milestone M2 — conversations and review). Private preview for colleagues. See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
+> Status: private preview for colleagues (milestones M0–M7 done; desktop installers next). See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Quick start
 
-Requirements: [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 20 or newer (the LTS version is fine) and [Git](https://git-scm.com). The repository is private: ask its owner to add your GitHub account first.
 
 ```bash
 git clone https://github.com/souhilabnm/AI-PM-Panel-.git
@@ -17,7 +17,17 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3100 and create a project for your chatbot.
+Open http://localhost:3100 and create a project for your chatbot, or import a `.pmpanel` file a colleague sent you.
+
+For daily use, `npm run build` once, then `npm start`: it is faster than `npm run dev`. To update later: `git pull`, `npm install`, and `npm run build` again.
+
+**First steps in a new project**
+1. **Settings:** upload your `bot.yaml` (start from [`examples/bot.yaml`](examples/bot.yaml)) and your system prompt.
+2. **Import:** drop your traces or chat logs, or point your bot's OpenTelemetry exporter at the panel.
+3. **Setup:** accept, edit or reject what the panel proposes (prices, roles, guardrails, criteria).
+4. **Review** a few conversations, then set up the **Judge** with a model of your choice.
+
+**Keys** for the judge and the simulated customer go in `.env.local` (copy `.env.example`), then restart the panel. They never leave your machine and are never put in an exported project.
 
 ## How it works
 
@@ -80,6 +90,21 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Runs** record each case as a test conversation, which you can open, review and judge like a real one; they never count in real-conversation metrics or cost. Tick "Judge the replies" to judge the run with your active criteria.
 - **Models:** run the same set with several models (sent to your bot as `metadata.model`, or called directly with the OpenAI-compatible link) and compare judge pass rate, completion, reply time and cost per case. The panel shows the data; it never picks a model.
 
+## Sharing and moving projects
+
+- **Export** (Settings → Export this project) gives one `.pmpanel` file with everything in the project: bot profile, prompt versions, prices, rules, criteria, reviews, traces, test runs and settings.
+- **Without conversation text** leaves out messages, replies, raw payloads, review notes and reasons, guardrail snippets and judge reasons; counts, tokens, cost, times, labels and tags stay. Use it when the conversations hold customer data.
+- **Import** (projects page → Import a project) adds the file as a new project; nothing on that machine is replaced. A file from a newer panel asks you to update first.
+- **Never in the file:** API keys and tokens. The project only stores the *names* of the environment variables, so each person keeps their own `.env.local`.
+- **Backups:** your projects live in `data/` (or `PM_PANEL_DATA_DIR`). Exporting is the simplest backup.
+
+## Troubleshooting
+
+- **`npm install` fails on `better-sqlite3`:** use a Node.js LTS version (20, 22 or 24). On Windows it downloads a ready-made build; if that fails, install the "Desktop development with C++" tools from Visual Studio Build Tools and retry.
+- **Port 3100 is in use:** `npx next dev -p 3101` (or `npx next start -p 3101`). Live OTLP export then goes to the new port.
+- **The judge says a key is missing:** add it to `.env.local` under the name shown on the Judge page, then restart the panel.
+- **Test runs can't reach the bot:** "Check the link" on the Test runs page shows the error; check `endpoint.url` in `bot.yaml` and that the bot is running.
+
 ## Roadmap
 
 | Milestone | What you get |
@@ -91,7 +116,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M4 | Guardrail checks, setup proposals ✅ |
 | M5 | LLM judge and calibration ✅ |
 | M6 | Linked chatbot, test runs, model comparison ✅ |
-| M7 | Project export / import, colleague-ready |
+| M7 | Project export / import, colleague-ready ✅ |
 | M8 | Desktop installers (Windows, Mac) |
 
 ## Development

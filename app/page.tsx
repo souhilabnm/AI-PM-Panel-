@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listProjects } from "@/projects/registry";
 import { Avatar, Empty, Icon, Logo, PageHeader, Panel, page } from "@/ui/ui";
 import { NewProjectForm } from "./new-project-form";
+import { ImportProjectForm } from "./import-project-form";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,10 @@ export default function Home() {
 
       <Panel title="New project" className="mt-8">
         <NewProjectForm timezones={timezones} defaultTimezone="UTC" />
+      </Panel>
+
+      <Panel title="Import a project" className="mt-6">
+        <ImportProjectForm />
       </Panel>
     </main>
   );

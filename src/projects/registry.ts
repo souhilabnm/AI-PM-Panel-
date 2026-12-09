@@ -84,6 +84,25 @@ export function createProject(input: ProjectInput, now = new Date()): Project {
 }
 
 /** Changes a project's name, description or timezone. */
+/** A new project record (new id) for an imported project; added with addToRegistry() once its database is in place. */
+export function registerProject(input: { name: string; description: string; timezone: string; createdAt: string }): Project {
+  const project: Project = {
+    id: `${slug(input.name)}-${crypto.randomBytes(3).toString("hex")}`,
+    name: input.name.slice(0, 80) || "Imported project",
+    description: input.description.slice(0, 300),
+    timezone: isTimeZone(input.timezone) ? input.timezone : "UTC",
+    createdAt: input.createdAt,
+  };
+  return project;
+}
+
+/** Adds a project prepared by registerProject() once its database is in place. */
+export function addToRegistry(project: Project) {
+  const reg = readRegistry();
+  reg.projects.push(project);
+  writeRegistry(reg);
+}
+
 export function updateProject(id: string, patch: Partial<Pick<Project, "name" | "description" | "timezone">>): Project | null {
   const reg = readRegistry();
   const p = reg.projects.find((x) => x.id === id);

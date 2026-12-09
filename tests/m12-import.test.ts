@@ -140,4 +140,19 @@ describe("connect scan", () => {
     fs.writeFileSync(path.join(root, "data", "runs", "case-1.json"), run);
     expect(scan(listFolder(root)).traceFiles.map((t) => t.file)).toEqual(["data/runs/case-1.json"]);
   });
+
+  it("finds Next.js routes inside route groups, slots and dynamic folders", () => {
+    const root = path.join(tmp, "next-agent");
+    const put = (rel: string, body: string) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    put("src/app/(customer)/api/chat/route.ts", 'export const runtime = "nodejs";\n\nexport async function POST(req: Request) {\n  return Response.json({});\n}\n');
+    put("app/@admin/(tools)/api/runs/[id]/route.ts", "export const POST = async () => new Response();\n");
+    put("src/app/(customer)/api/health/route.ts", "export async function GET() { return new Response('ok'); }\n");
+    const found = scan(listFolder(root)).endpoints;
+    expect(found[0]).toMatchObject({ method: "POST", route: "/api/chat", file: "src/app/(customer)/api/chat/route.ts", line: 3, url: "http://localhost:3000/api/chat" });
+    expect(found.map((e) => e.route)).toContain("/api/runs/:id");
+    expect(found.map((e) => e.route)).not.toContain("/api/health");
+  });
 });

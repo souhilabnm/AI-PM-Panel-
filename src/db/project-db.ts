@@ -1,0 +1,38 @@
+/** Opens a project's SQLite database, applying migrations on first open. Server only. */
+import Database from "better-sqlite3";
+import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import fs from "node:fs";
+import path from "node:path";
+import * as schema from "./project-schema";
+import { migrationsDir, projectDir } from "@/lib/paths";
+
+export type ProjectDb = BetterSQLite3Database<typeof schema>;
+
+const open = new Map<string, { db: ProjectDb; raw: Database.Database }>();
+
+export function projectDbPath(projectId: string): string {
+  return path.join(projectDir(projectId), "project.sqlite");
+}
+
+export function projectDb(projectId: string): ProjectDb {
+  const hit = open.get(projectId);
+  if (hit) return hit.db;
+  fs.mkdirSync(projectDir(projectId), { recursive: true });
+  const raw = new Database(projectDbPath(projectId));
+  raw.pragma("journal_mode = WAL");
+  raw.pragma("foreign_keys = ON");
+  const db = drizzle(raw, { schema });
+  migrate(db, { migrationsFolder: migrationsDir() });
+  open.set(projectId, { db, raw });
+  return db;
+}
+
+export function closeProjectDb(projectId: string) {
+  open.get(projectId)?.raw.close();
+  open.delete(projectId);
+}
+
+export function closeAllProjectDbs() {
+  for (const id of [...open.keys()]) closeProjectDb(id);
+}

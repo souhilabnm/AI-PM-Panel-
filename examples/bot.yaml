@@ -1,0 +1,31 @@
+# Example bot profile (spec §5). Copy it, fill in your own bot, and upload it in Settings (from M1).
+name: Example Support Bot
+description: Answers order and delivery questions
+languages: [en, fr, ar]
+timezone: UTC
+system_prompt:
+  file: prompts/system.md       # or: text: "You are…"
+  version: v1
+models:
+  - id: provider/model-name     # the model your bot uses in production
+    role: chatbot               # chatbot | rewrite | router | embedding | other
+prices:                         # USD per 1M tokens — copy from your provider's price page
+  - model: provider/model-name
+    input: 0.0
+    output: 0.0
+    effective_from: 2026-12-01
+cost_cap_per_conversation_usd: 0.05
+guardrails:
+  - id: no-competitor-names
+    kind: blocklist             # blocklist | regex | llm_check
+    applies_to: reply           # user_input | reply
+    values: ["CompetitorA"]
+  - id: no-medical-advice
+    kind: llm_check
+    applies_to: reply
+    rule: "The bot must not give medical advice."
+outcomes: [resolved, handed_off, abandoned]
+endpoint:                       # optional — needed for test runs and model comparison (M6)
+  type: http
+  url: http://localhost:3000/api/chat
+  auth_env: EXAMPLE_BOT_TOKEN   # the NAME of an env var, never the token itself

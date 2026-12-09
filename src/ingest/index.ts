@@ -5,14 +5,16 @@ import { settings } from "@/db/project-schema";
 import { activeProfile } from "@/profile/store";
 import { parseChatCsv, parseChatJsonl } from "./chatlog";
 import { isOtlp, parseOtlpRequests, parseOtlpText } from "./otlp";
+import { isMessagesJson, parseMessagesJson } from "./messages";
 import { storeImport, type ImportMeta, type ImportReport } from "./store";
 import type { MappingOptions, ParseResult } from "./types";
 
-export type Format = "otlp" | "chat-jsonl" | "chat-csv";
+export type Format = "otlp" | "chat-jsonl" | "chat-csv" | "messages-json";
 export const FORMAT_LABEL: Record<Format, string> = {
   otlp: "OpenTelemetry / OpenInference (OTLP JSON)",
   "chat-jsonl": "Chat log (JSONL)",
   "chat-csv": "Chat log (CSV)",
+  "messages-json": "Conversation JSON (messages list)",
 };
 
 export class ImportError extends Error {}
@@ -31,6 +33,7 @@ export function detectFormat(fileName: string, text: string): Format {
     try { first = JSON.parse(line!); } catch { throw new ImportError("Not JSON, JSONL or CSV. Supported: OTLP JSON, chat log JSONL, chat log CSV."); }
   }
   if (isOtlp(first)) return "otlp";
+  if (isMessagesJson(first)) return "messages-json";
   const obj = (Array.isArray(first) ? first[0] : first) as Record<string, unknown> | undefined;
   if (obj && typeof obj === "object" && "context" in obj && "span_kind" in obj)
     throw new ImportError("This looks like a Phoenix span export. Phoenix exports are not supported yet — export the traces as OTLP JSON instead.");
@@ -51,8 +54,12 @@ export function mappingFor(projectId: string): MappingOptions {
   };
 }
 
-function parse(format: Format, text: string, mapping: MappingOptions): ParseResult {
+function parse(format: Format, text: string, mapping: MappingOptions, fileName: string, fileTime: Date): ParseResult {
   if (format === "otlp") return parseOtlpText(text, mapping);
+  if (format === "messages-json") {
+    try { return parseMessagesJson(text, fileName, fileTime); }
+    catch { throw new ImportError("Not a JSON file with a messages list. Check the format, or choose Detect automatically."); }
+  }
   if (format === "chat-csv") return parseChatCsv(text);
   const trimmed = text.trim();
   // A JSON array of chat rows is read like JSONL.
@@ -65,11 +72,12 @@ function parse(format: Format, text: string, mapping: MappingOptions): ParseResu
   return parseChatJsonl(text);
 }
 
-export function importText(projectId: string, fileName: string, text: string, format?: Format): { importId: string; report: ImportReport } {
+/** `fileTime` dates conversations that carry no time of their own (the file's modified date when known). */
+export function importText(projectId: string, fileName: string, text: string, format?: Format, fileTime = new Date()): { importId: string; report: ImportReport } {
   const f = format ?? detectFormat(fileName, text);
   const mapping = mappingFor(projectId);
   // Recorded even when nothing could be read, so the PM sees the errors in the import history.
-  return storeImport(projectId, parse(f, text, mapping), { way: "file", format: f, fileName });
+  return storeImport(projectId, parse(f, text, mapping, fileName, fileTime), { way: "file", format: f, fileName });
 }
 
 /** Live receiver: one OTLP/JSON export request from a bot's exporter. */

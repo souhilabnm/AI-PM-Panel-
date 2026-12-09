@@ -9,7 +9,11 @@ import { migrationsDir, projectDir } from "@/lib/paths";
 
 export type ProjectDb = BetterSQLite3Database<typeof schema>;
 
-const open = new Map<string, { db: ProjectDb; raw: Database.Database }>();
+// One list for the whole server process. Next.js can load this module more than once (pages and server actions,
+// hot reload); a list per copy would let one copy keep a file open that another copy "closed", and Windows then
+// refuses to delete the project's folder (EPERM).
+const g = globalThis as unknown as { __pmPanelOpenDbs?: Map<string, { db: ProjectDb; raw: Database.Database }> };
+const open = (g.__pmPanelOpenDbs ??= new Map());
 
 export function projectDbPath(projectId: string): string {
   return path.join(projectDir(projectId), "project.sqlite");

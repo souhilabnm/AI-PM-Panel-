@@ -55,6 +55,11 @@ export function parseChatCsv(text: string): ParseResult {
   return fromRows(rows, []);
 }
 
+/** Chat rows built by another reader (e.g. a messages-list JSON file); `line` is where each row came from. */
+export function parseChatRows(rows: { line: number; data: Record<string, unknown>; raw: unknown }[], errors: ParseResult["errors"] = []): ParseResult {
+  return fromRows(rows, errors);
+}
+
 function fromRows(rows: Row[], errors: ParseResult["errors"]): ParseResult {
   const unmapped = new Map<string, number>();
   type Msg = { line: number; conv: string; role: "user" | "assistant" | "system" | "tool"; content: string; at: string; f: Record<string, unknown>; raw: unknown; seq: number };

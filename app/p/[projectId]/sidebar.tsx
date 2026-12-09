@@ -10,10 +10,16 @@ import { GROUPS, MODULES } from "@/modules";
 import { Avatar, Icon, Logo } from "@/ui/ui";
 
 type P = { id: string; name: string };
+/** What custom/panel.yaml and custom/pages change in the sidebar (spec §20). */
+export type SidebarCustom = { hide: string[]; rename: Record<string, string>; pages: { slug: string; title: string; group: string }[] };
 
-export function Sidebar({ project, projects }: { project: P; projects: P[] }) {
+export function Sidebar({ project, projects, custom }: { project: P; projects: P[]; custom?: SidebarCustom }) {
   const path = usePathname();
   const base = `/p/${project.id}`;
+  const hidden = new Set(custom?.hide ?? []);
+  const label = (slug: string, fallback: string) => custom?.rename[slug || "overview"] ?? fallback;
+  const extra = custom?.pages ?? [];
+  const groups = [...GROUPS, ...(extra.some((x) => x.group === "Custom") ? ["Custom"] : [])];
   return (
     <aside className="md:w-60 md:shrink-0 md:h-screen md:sticky md:top-0 bg-phx-panel border-b md:border-b-0 md:border-r border-phx-line flex md:flex-col gap-4 px-3 py-3 md:py-5 overflow-x-auto md:overflow-y-auto">
       <Link href="/" className="flex items-center gap-2 px-2 md:pb-2 shrink-0" aria-label="PM Panel: all projects">
@@ -21,8 +27,12 @@ export function Sidebar({ project, projects }: { project: P; projects: P[] }) {
         <span className="hidden md:inline text-[15px] font-medium text-phx-fg">PM Panel</span>
       </Link>
       <nav aria-label="Panel" className="flex md:flex-col gap-4 text-sm">
-        {GROUPS.map((g) => {
-          const items = MODULES.filter((m) => m.group === g);
+        {groups.map((g) => {
+          const items = [
+            ...MODULES.filter((m) => m.group === g && !hidden.has(m.slug || "overview")).map((m) => ({ ...m, label: label(m.slug, m.label) })),
+            ...extra.filter((x) => x.group === g).map((x) => ({ slug: `custom/${x.slug}`, label: x.title, icon: "chart" })),
+          ];
+          if (!items.length) return null;
           return (
             <div key={g || "top"} className="flex md:flex-col gap-0.5">
               {g && <div className="hidden md:block px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-phx-muted">{g}</div>}

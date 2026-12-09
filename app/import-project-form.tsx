@@ -23,7 +23,7 @@ export function ImportProjectForm() {
         setBusy(false);
       }
     }}>
-      <p className="text-sm text-phx-text">Open a project a colleague exported, or one you moved from another computer. It is added as a new project; nothing here is replaced.</p>
+      <p className="text-sm text-phx-text">Import a <code className="font-mono text-[12.5px]">.pmpanel</code> file, made by a project's Export. It opens as a new project.</p>
       <input type="file" name="file" accept=".pmpanel" required className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-phx-tile file:text-phx-fg file:px-3 file:py-1.5 hover:file:bg-phx-hover text-phx-text" />
       <button disabled={busy} className={btn.secondary}>{busy ? "Importing…" : "Import project"}</button>
       {error && <p role="alert" className="text-sm text-phx-bad">{error}</p>}

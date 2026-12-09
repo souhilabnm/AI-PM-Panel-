@@ -31,6 +31,8 @@ export const GuardrailSchema = z.discriminatedUnion("kind", [
 export const ProfileSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
+  /** What kind of agent (spec §1 direction): changes wording and test ideas, never the checks themselves. */
+  agent_type: z.enum(["chatbot", "grader", "assistant", "embedded", "other"]).optional(),
   languages: z.array(z.string().min(1)).optional(),
   timezone: z.string().refine(isTimeZone, "Unknown timezone (use a name like Africa/Algiers or UTC)").optional(),
   system_prompt: z.union([

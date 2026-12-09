@@ -18,6 +18,10 @@ import Database from "better-sqlite3";
 import { closeProjectDb, projectDbPath, projectRaw } from "@/db/project-db";
 import { migrationsDir, projectDir } from "@/lib/paths";
 import { addToRegistry, getProject, registerProject, type Project } from "./registry";
+import { listFiles, writeFile } from "@/custom/store";
+
+/** Customization files (spec §20) travel inside the copy, in settings under this key, and go back to custom/ on import. */
+const CUSTOM_KEY = "custom_files";
 
 export const FORMAT = "pmpanel";
 export const VERSION = 1;
@@ -58,6 +62,8 @@ export function exportProject(projectId: string, opts: { withText: boolean }): {
     projectRaw(projectId).prepare("VACUUM INTO ?").run(copy);
     const db = new Database(copy);
     if (!opts.withText) { stripText(db); db.exec("VACUUM"); }
+    const custom = listFiles(projectId);
+    if (custom.length) db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").run(CUSTOM_KEY, JSON.stringify(custom));
     const count = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
     const manifest: Manifest = {
       format: FORMAT, version: VERSION, schema: appliedSchema(db), exportedAt: new Date().toISOString(), withText: opts.withText,
@@ -102,7 +108,13 @@ export function importProject(file: Buffer): { project: Project; manifest: Manif
     const ok = (check.prepare("PRAGMA integrity_check").get() as { integrity_check: string }).integrity_check;
     check.close();
     if (ok !== "ok") throw new Error("The file is damaged: its database does not pass the integrity check");
-    projectRaw(project.id); // opens it and applies any newer migrations
+    const raw = projectRaw(project.id); // opens it and applies any newer migrations
+    const row = raw.prepare("SELECT value FROM settings WHERE key = ?").get(CUSTOM_KEY) as { value: string } | undefined;
+    if (row) {
+      raw.prepare("DELETE FROM settings WHERE key = ?").run(CUSTOM_KEY);
+      // Checked like any other custom file; a file this panel cannot read is dropped, not fatal.
+      for (const f of JSON.parse(row.value) as { path: string; text: string }[]) writeFile(project.id, f.path, f.text);
+    }
     addToRegistry(project);
     return { project, manifest };
   } catch (e) {

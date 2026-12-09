@@ -121,7 +121,7 @@ export default async function GuardrailsPage({ params, searchParams }: { params:
       <SectionTitle>Add a rule</SectionTitle>
       <Panel><div className="p-4"><RuleForm projectId={projectId} /></div></Panel>
 
-      <SectionTitle>Versions <span className="text-sm font-normal text-phx-muted">every change to the active rules is kept</span></SectionTitle>
+      <SectionTitle>Versions <span className="text-sm font-normal text-phx-muted">every change to the active rules is kept · past versions can be imported on the <Link href={`/p/${projectId}/prompt`} className="text-phx-link underline underline-offset-2">Prompt page</Link></span></SectionTitle>
       <ul className="text-sm divide-y divide-phx-line border-y border-phx-line">
         {versions.slice(0, 20).map((v) => (
           <li key={v.id} className="py-2 flex flex-wrap gap-x-4 gap-y-1">

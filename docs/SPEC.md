@@ -21,6 +21,12 @@ It is inspired by Phoenix and by the PM panel built for Damen, but it is a **new
 
 **Users:** product managers (technical or not) responsible for a chatbot's quality and cost. First: Souhila's colleagues (private share). Later: public.
 
+**Direction (9 Dec 2026):**
+- **A learner's panel first.** Most users are learning evals, tracing and error analysis. The panel teaches as it goes (a "your path" checklist, short "why this matters" notes); advanced use comes later.
+- **Any agent, not only chatbots:** graders, school or teacher assistants, agents built into another program. Each must be observed, traced, evaluated, maintained and optimized. Where the spec says "bot", read "agent".
+- **Connect the agent, not files.** The PM gives the panel their agent's code; the panel (built-in scan) or Claude Code (local helper) finds the prompt, models, guardrails and endpoint and drafts the profile (§18).
+- **Claude Code is the guide and the customizer.** It guides the PM through setup and error analysis, and customizes the panel to their agent. Using the panel as it is stays fully supported (§19, §20).
+
 ## 2. Principles
 
 1. **Local-first.** Data stays on the PM's machine. No account, no server required.
@@ -287,8 +293,42 @@ Starts from the Damen `obs` schema with these changes:
 | M6 | Endpoint link, test runs, model comparison | A run against the sample bot completes |
 | M7 | Export/import project, README, private share | A colleague installs from scratch on a clean machine |
 | M8 | Electron installers | `.exe` and `.dmg` install and run |
+| M9 | Connect your agent: built-in scan + `agent.yaml` draft | Scanning `examples/sample-bot` drafts a valid profile; secrets and databases are never read |
+| M10 | Claude Code helpers: skills, panel API, "your path" | The connect, guide and customize skills install from the panel and work against a running panel |
+| M11 | Customization layer (`custom/`) | A custom page and label changes made in `custom/` show in the panel, survive updates and travel with export |
+| M12 | Any agent: non-chat test cases, expected outputs, agent types | A grader agent runs a test set with expected grades |
 
-## 18. Open questions
+## 18. Connect your agent (M9)
+
+The PM points the panel at their agent's code: a **folder path** (the panel runs locally, so it can read it) or a **zip**. Nothing leaves the machine.
+
+- **Never read:** `.env*`, key and certificate files, anything named like a secret, databases (`.db`, `.sqlite`, `.sql` dumps, `.parquet`), `node_modules`, virtualenvs, build output, `.git`, media and binaries, files over 1 MB. The scan report lists what it skipped and why.
+- **Found and shown with the file and line it came from:** system prompt candidates (prompt files, text sent as the system message), models and providers, guardrail sentences, the HTTP route the agent answers on, whether tracing (OpenTelemetry / OpenInference) is set up, and trace or log files already in the folder.
+- The panel drafts `agent.yaml` (same schema as `bot.yaml`, plus optional `agent_type`) and the prompt file. The PM edits and saves; nothing is active until saved. Found trace files can be imported in one click.
+- Finding nothing is a normal result: the PM pastes the prompt instead, or uses Claude Code.
+
+## 19. Claude Code helpers (M10)
+
+Claude Code runs locally, on the PM's own account. The panel ships three skills; the Settings page installs them into `~/.claude/skills/` (or the PM copies `claude/skills/` by hand):
+
+| Skill | Run it in | What it does |
+|---|---|---|
+| `pm-panel-connect` | the agent's folder | Reads the code (same never-read list as §18), writes `agent.yaml` and the prompt, sends them to the panel, drafts a first test set, and offers to add tracing (only with the PM's yes). |
+| `pm-panel-guide` | anywhere | Reads the project's status from the panel and coaches the PM through the path: connect → traces → review → failure tags → evals → judge → test runs → improve. Explains each step for learners. |
+| `pm-panel-customize` | anywhere | Changes the panel for this agent by writing the project's `custom/` files (§20), checked by the panel before they apply. |
+
+The panel exposes a small local API for them: `GET /api/p/<id>/status`, `POST /api/p/<id>/profile`, `POST /api/p/<id>/import`, `POST /api/p/<id>/testsets`, `GET|PUT /api/p/<id>/custom`. The Overview shows the same "your path" checklist the guide uses.
+
+## 20. Customization (M11)
+
+Customizations are **files, not code changes**, so they work in the installed app, survive updates, and travel with the project export. Each project has `custom/`:
+
+- `custom/panel.yaml`: agent terminology (e.g. "session" instead of "conversation"), sidebar labels, hidden pages, a short note for the overview.
+- `custom/pages/<slug>.yaml`: extra pages, shown under **Custom** in the sidebar. A page has a title, an explanation, and widgets (tile, line or bar chart, table) whose data is a **read-only SQL query** on the project database. Only one `SELECT`/`WITH` statement, run on a read-only connection.
+
+The panel validates every file and shows errors with their line; a broken file never breaks the panel. "Restore default" removes `custom/`. Deeper changes (new code) are done on a clone of the repo, as today.
+
+## 21. Open questions
 
 1. Final product name.
 2. Which trace formats colleagues use today (decides importer order in M1).

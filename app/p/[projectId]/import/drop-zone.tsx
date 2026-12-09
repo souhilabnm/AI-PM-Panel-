@@ -24,6 +24,7 @@ export function DropZone({ projectId, formats }: { projectId: string; formats: {
       const body = new FormData();
       body.set("file", f);
       if (format) body.set("format", format);
+      body.set("lastModified", String(f.lastModified));
       try {
         const res = await fetch(`/api/p/${projectId}/import`, { method: "POST", body });
         const json = await res.json();

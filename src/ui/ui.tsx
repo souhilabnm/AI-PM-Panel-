@@ -183,7 +183,7 @@ export function Tile({ label, value, sub, href, linkLabel, tone }: { label: Reac
 }
 
 export function Tiles({ children, cols = 3 }: { children: React.ReactNode; cols?: 2 | 3 | 4 | 5 }) {
-  const c = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4", 5: "sm:grid-cols-3 lg:grid-cols-5" }[cols];
+  const c = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4", 5: "sm:grid-cols-3 2xl:grid-cols-5" }[cols];
   return <div className={`grid gap-4 ${c}`}>{children}</div>;
 }
 

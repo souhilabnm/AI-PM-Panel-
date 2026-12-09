@@ -1,49 +1,132 @@
 import Link from "next/link";
 import { getProject } from "@/projects/registry";
-import { reviewProgress } from "@/conversations/queries";
 import { activeProfile } from "@/profile/store";
-import { btn, Icon, PageHeader, SectionTitle, Tile, Tiles } from "@/ui/ui";
-import { fmtDate } from "@/lib/format";
+import { listTags } from "@/review/store";
+import { costSummary } from "@/analytics/cost";
+import { conversationRows, measureMetrics } from "@/analytics/metrics";
+import { asRange, chartDays, dayOf, RANGE_LABEL } from "@/analytics/range";
+import { Badge, Banner, btn, Icon, PageHeader, SectionTitle, Tile, Tiles } from "@/ui/ui";
+import { StackedDaily } from "@/ui/charts";
+import { fmtDate, fmtUsd } from "@/lib/format";
+import { RangePicker } from "./range-picker";
+import { MetricBar } from "./metrics/shared";
 import { deleteProjectAction } from "../../actions";
 
-export default async function Overview({ params }: { params: Promise<{ projectId: string }> }) {
+export const dynamic = "force-dynamic";
+
+export default async function Overview({ params, searchParams }: { params: Promise<{ projectId: string }>; searchParams: Promise<{ range?: string }> }) {
   const { projectId } = await params;
+  const range = asRange((await searchParams).range);
   const project = getProject(projectId)!;
-  const p = reviewProgress(projectId);
-  const hasProfile = activeProfile(projectId) != null;
   const base = `/p/${project.id}`;
-  const steps: { title: string; body: string; done?: boolean; href?: string; milestone?: string }[] = [
+  const q = range === "all" ? "" : `?range=${range}`;
+  const { rows } = conversationRows(projectId, range);
+  const cost = costSummary(projectId, range);
+  const metrics = measureMetrics(projectId, range).filter((m) => m.enabled);
+  const judged = metrics.filter((m) => m.status === "ok" || m.status === "watch");
+  const below = judged.filter((m) => m.status === "watch");
+  const reviewed = rows.filter((r) => r.label).length;
+  const pass = rows.filter((r) => r.label === "pass").length;
+  const errors = rows.filter((r) => r.errors > 0).length;
+  const tags = listTags(projectId).filter((t) => t.count > 0).sort((a, b) => b.count - a.count);
+  const count = (pick: (r: (typeof rows)[number]) => string) => [...rows.reduce((m, r) => m.set(pick(r), (m.get(pick(r)) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+  const outcomes = count((r) => r.outcome ?? "no outcome");
+
+  const perDay = new Map<string, Record<string, number>>();
+  for (const r of rows) {
+    const d = dayOf(r.startedAt, project.timezone);
+    const v = perDay.get(d) ?? {};
+    const k = r.label ?? "none";
+    v[k] = (v[k] ?? 0) + 1;
+    perDay.set(d, v);
+  }
+  const days = chartDays(range, [...perDay.keys()], project.timezone).map((date) => ({ date, values: perDay.get(date) ?? {} }));
+
+  const hasProfile = activeProfile(projectId) != null;
+  const steps = [
     { title: "Add your bot profile", body: "Upload bot.yaml: system prompt, models, prices, guardrails, outcomes.", done: hasProfile, href: "settings" },
-    { title: "Import traces", body: "Drag and drop trace files, or point your bot's exporter at the panel.", done: p.total > 0, href: "import" },
-    { title: "Review conversations", body: "Mark them pass or fail, say why, and group failures into tags.", done: p.reviewed > 0, href: "review" },
-    { title: "Link your chatbot (optional)", body: "Needed only for test runs and model comparison.", milestone: "M6" },
+    { title: "Import traces", body: "Drag and drop trace files, or point your bot's exporter at the panel.", done: rows.length > 0 || cost.calls > 0, href: "import" },
+    { title: "Review conversations", body: "Mark them pass or fail, say why, and group failures into tags.", done: reviewed > 0, href: "review" },
   ];
+  const setupLeft = steps.some((s) => !s.done);
 
   return (
     <>
-      <PageHeader title="Overview" description={project.description || "Where this chatbot stands today. Open a tile for the detail."} />
-      <Tiles cols={4}>
-        <Tile label="Conversations" value={p.total.toLocaleString("en")} href={`${base}/conversations`} linkLabel="Open" />
-        <Tile label="Reviewed" value={p.reviewed.toLocaleString("en")} sub={p.total ? `${Math.round((100 * p.reviewed) / p.total)}% of all` : "nothing yet"} href={`${base}/review`} linkLabel="Review" />
-        <Tile label="Pass" value={p.pass.toLocaleString("en")} tone={p.pass ? "ok" : undefined} sub="your reviews" />
-        <Tile label="Fail" value={p.fail.toLocaleString("en")} tone={p.fail ? "bad" : undefined} sub="your reviews" />
+      <PageHeader title="Overview" description={project.description || "Where this chatbot stands. Open a tile for the detail."} />
+      <div className="mb-6"><RangePicker base={base} range={range} /></div>
+
+      {below.length > 0 && (
+        <Banner action={<Link href={`${base}/metrics${q}`} className={btn.secondary}>Open metrics</Link>}>
+          {below.length === 1 ? "1 metric is" : `${below.length} metrics are`} below target: {below.map((m) => m.def.name).join(", ")}.
+        </Banner>
+      )}
+
+      <Tiles cols={5}>
+        <Tile label="Conversations" value={rows.length.toLocaleString("en")} sub={RANGE_LABEL[range]} href={`${base}/conversations`} linkLabel="Open" />
+        <Tile label="Spend" value={fmtUsd(cost.total)} sub={`${fmtUsd(cost.perConversation)} per conversation${cost.unpricedCalls ? ` · ${cost.unpricedCalls} unpriced` : ""}`} href={`${base}/cost${q}`} linkLabel="Open cost" />
+        <Tile label="Pass rate" value={reviewed ? `${Math.round((100 * pass) / reviewed)}%` : "—"} sub={`${reviewed} of ${rows.length} reviewed`} href={`${base}/review`} linkLabel="Review" tone={reviewed ? (pass / reviewed >= 0.9 ? "ok" : "bad") : undefined} />
+        <Tile label="Metrics on target" value={judged.length ? `${judged.length - below.length} / ${judged.length}` : "—"} sub={judged.length < metrics.length ? `${metrics.length - judged.length} not judged yet` : "every metric judged"} href={`${base}/metrics${q}`} linkLabel="Open" tone={below.length ? "bad" : undefined} />
+        <Tile label="With an error" value={errors} sub="conversations with a failed step" tone={errors ? "bad" : undefined} href={`${base}/conversations`} linkLabel="Open" />
       </Tiles>
 
-      <SectionTitle>Set up</SectionTitle>
-      <ol className="rounded-xl border border-phx-line divide-y divide-phx-line">
-        {steps.map((s, i) => (
-          <li key={s.title} className="flex items-start gap-3 px-4 py-3">
-            <span className={`w-6 h-6 shrink-0 grid place-items-center rounded-full text-xs ${s.done ? "bg-phx-ok-soft text-phx-ok" : "bg-phx-hover text-phx-text"}`}>
-              {s.done ? <Icon name="check" className="w-3.5 h-3.5" /> : i + 1}
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-phx-fg">{s.href ? <Link href={`${base}/${s.href}`} className="hover:underline">{s.title}</Link> : s.title}</span>
-              <span className="block text-xs text-phx-muted">{s.body}{s.milestone && ` Arrives in ${s.milestone}.`}</span>
-            </span>
-            {s.href && !s.done && <Link href={`${base}/${s.href}`} className={btn.small}>Open</Link>}
-          </li>
-        ))}
-      </ol>
+      <div className="mt-6">
+        <StackedDaily title="Conversations per day" subtitle={`${RANGE_LABEL[range]}, by your review`} unit="count" days={days}
+          series={[{ key: "pass", label: "Pass", color: "#1a7f5a" }, { key: "fail", label: "Fail", color: "#d03a2b" }, { key: "none", label: "Not reviewed", color: "#cfcdc4" }]}
+          empty="No conversations in this range." />
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-x-8">
+        <section>
+          <SectionTitle right={<Link href={`${base}/metrics${q}`} className="text-xs text-phx-link underline underline-offset-2">Open metrics</Link>}>
+            Metrics <span className="text-sm font-normal text-phx-muted">measured vs target</span>
+          </SectionTitle>
+          <ul className="divide-y divide-phx-line border-y border-phx-line">
+            {metrics.map((m) => (
+              <li key={m.def.id} className="py-3 grid grid-cols-[1fr_minmax(9rem,16rem)] gap-4 items-center">
+                <Link href={`${base}/metrics/${m.def.id}${q}`} className="text-sm text-phx-fg hover:underline min-w-0">{m.def.name}</Link>
+                <MetricBar m={m} />
+              </li>
+            ))}
+            {!metrics.length && <li className="py-6 text-center text-sm text-phx-muted">Every metric is off.</li>}
+          </ul>
+        </section>
+
+        <section>
+          <SectionTitle right={<Link href={`${base}/review`} className="text-xs text-phx-link underline underline-offset-2">Open review</Link>}>
+            What goes wrong <span className="text-sm font-normal text-phx-muted">from your reviews</span>
+          </SectionTitle>
+          <div className="text-xs text-phx-muted">Top failure tags</div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {tags.length ? tags.slice(0, 8).map((t) => (
+              <Link key={t.name} href={`${base}/conversations?tag=${encodeURIComponent(t.name)}`}><Badge>{t.name} · {t.count}</Badge></Link>
+            )) : <span className="text-sm text-phx-muted">None yet.</span>}
+          </div>
+          <div className="mt-5 text-xs text-phx-muted">Outcomes</div>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-phx-text">
+            {outcomes.length ? outcomes.map(([k, v]) => <span key={k}>{k} <span className="tabular-nums text-phx-fg">{v}</span></span>) : <span className="text-phx-muted">No conversations.</span>}
+          </div>
+        </section>
+      </div>
+
+      {setupLeft && (
+        <>
+          <SectionTitle>Set up</SectionTitle>
+          <ol className="rounded-xl border border-phx-line divide-y divide-phx-line">
+            {steps.map((s, i) => (
+              <li key={s.title} className="flex items-start gap-3 px-4 py-3">
+                <span className={`w-6 h-6 shrink-0 grid place-items-center rounded-full text-xs ${s.done ? "bg-phx-ok-soft text-phx-ok" : "bg-phx-hover text-phx-text"}`}>
+                  {s.done ? <Icon name="check" className="w-3.5 h-3.5" /> : i + 1}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <Link href={`${base}/${s.href}`} className="block text-phx-fg hover:underline">{s.title}</Link>
+                  <span className="block text-xs text-phx-muted">{s.body}</span>
+                </span>
+                {!s.done && <Link href={`${base}/${s.href}`} className={btn.small}>Open</Link>}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
 
       <SectionTitle>Project</SectionTitle>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">

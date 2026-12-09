@@ -13,7 +13,8 @@ export function fmtUsd(v: number | null | undefined): string {
   if (v == null) return "—";
   if (v === 0) return "$0";
   if (v < 0.01) return `$${v.toFixed(5)}`;
-  return `$${v.toFixed(v < 1 ? 4 : 2)}`;
+  if (v < 1) return `$${v.toFixed(4).replace(/(\.\d\d\d*?)0+$/, "$1")}`; // $0.05, $0.0021
+  return `$${v.toFixed(2)}`;
 }
 
 export function fmtMs(v: number | null | undefined): string {
@@ -38,3 +39,17 @@ export function qs(params: Record<string, string | number | undefined | null>): 
   const s = u.toString();
   return s ? `?${s}` : "";
 }
+
+export type Unit = "pct" | "usd" | "ms" | "num";
+
+/** A metric value in its unit: "92%", "$0.0021", "3.4 s", "2.5". */
+export function fmtValue(v: number | null | undefined, unit: Unit): string {
+  if (v == null) return "—";
+  if (unit === "pct") { const p = v * 100; return `${p.toFixed(p % 1 === 0 ? 0 : 1)}%`; }
+  if (unit === "usd") return fmtUsd(v);
+  if (unit === "ms") return v < 1000 ? `${Math.round(v)} ms` : `${(v / 1000).toFixed(1)} s`;
+  return v.toFixed(v % 1 === 0 ? 0 : 1);
+}
+
+/** "9 Dec" for a "2025-12-09" day. */
+export const fmtDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });

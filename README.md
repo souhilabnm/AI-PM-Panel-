@@ -48,6 +48,12 @@ Cost is only computed from real token counts and the prices in your `bot.yaml` �
 
 The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`, prefix `phx-`): a console look in the style of Google AI Studio and Claude Console, with Phoenix's trace anatomy. Light theme, DM Sans (IBM Plex Sans Arabic for Arabic). Pages are built from its parts: `PageHeader`, `Tile`, `Panel`, `SectionTitle`, `FilterSelect`, `Drawer`, `Badge`, `btn`, `field`.
 
+## Cost and metrics
+
+- **Cost:** spend by day, model and role, real conversations vs test runs, average per conversation against the cap in `bot.yaml`, the most expensive conversations, and prompts near the long-prompt price step. A model call is priced from its tokens and the price in force on its date; calls without tokens or price are counted as **unpriced**, never estimated. Missing prices can be set on the Cost page; every change re-prices all calls and is logged.
+- **Metrics:** pass rate, reviewed share, conversations with an error, guardrail blocks, cost per conversation, over the cost cap, reply time (95th percentile), turns per conversation and unpriced calls. Turn each on or off and set its target; a metric needs 10 conversations before it is judged. Measured on real conversations, not test runs.
+- **Overview:** the same figures in tiles, conversations per day by review, metrics against targets, top failure tags and outcomes. Days follow the project's timezone.
+
 ## Roadmap
 
 | Milestone | What you get |
@@ -55,7 +61,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M0 | Projects and the empty panel ✅ |
 | M1 | Bot profile, trace import, import report ✅ |
 | M2 | Conversations, review, failure tags ✅ |
-| M3 | Cost, metrics, overview |
+| M3 | Cost, metrics, overview ✅ |
 | M4 | Guardrail checks, setup proposals |
 | M5 | LLM judge and calibration |
 | M6 | Linked chatbot, test runs, model comparison |

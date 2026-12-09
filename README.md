@@ -54,6 +54,12 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Metrics:** pass rate, reviewed share, conversations with an error, guardrail blocks, cost per conversation, over the cost cap, reply time (95th percentile), turns per conversation and unpriced calls. Turn each on or off and set its target; a metric needs 10 conversations before it is judged. Measured on real conversations, not test runs.
 - **Overview:** the same figures in tiles, conversations per day by review, metrics against targets, top failure tags and outcomes. Days follow the project's timezone.
 
+## Guardrails, setup and prompt
+
+- **Guardrails:** rules from `bot.yaml`, from accepted proposals, or added on the page: word lists (whole words, any case, any script), patterns (regex) and judge rules. Word lists and patterns are checked on every stored turn, on the user's message or the bot's reply; judge rules wait for the Judge (M5). Each hit shows the text around the match and whether the bot's own guardrail blocked it. The panel only detects, it never blocks. Every change to the active rules is kept as a version.
+- **Setup:** the panel proposes prices for unpriced models, roles for model calls with none, outcomes found in traces, and guardrail checks and judge criteria drafted from the system prompt (by simple sentence rules, no model). Nothing is active until you accept it, after editing if you like; rejected proposals can be reopened.
+- **Prompt:** every system prompt version, with a line-by-line diff between any two.
+
 ## Roadmap
 
 | Milestone | What you get |
@@ -62,7 +68,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M1 | Bot profile, trace import, import report ✅ |
 | M2 | Conversations, review, failure tags ✅ |
 | M3 | Cost, metrics, overview ✅ |
-| M4 | Guardrail checks, setup proposals |
+| M4 | Guardrail checks, setup proposals ✅ |
 | M5 | LLM judge and calibration |
 | M6 | Linked chatbot, test runs, model comparison |
 | M7 | Project export / import, colleague-ready |

@@ -19,6 +19,7 @@ export const MODULES: PanelModule[] = [
   { slug: "judge", group: "Tests", icon: "sliders", label: "Judge", milestone: "M5", summary: "Judge criteria, model choice and agreement with your own reviews." },
   { slug: "runs", group: "Tests", icon: "flask", label: "Test runs", milestone: "M6", summary: "Test sets and runs against your linked chatbot." },
   { slug: "models", group: "Tests", icon: "bot", label: "Models", milestone: "M6", summary: "Compare models on quality, cost and latency." },
+  { slug: "setup", group: "Configure", icon: "wrench", label: "Setup", milestone: "M4", summary: "What the panel proposes from your profile and traces: accept, edit or reject." },
   { slug: "guardrails", group: "Configure", icon: "shield", label: "Guardrails", milestone: "M4", summary: "Rules checked on your traces, and the conversations that broke them." },
   { slug: "cost", group: "Track", icon: "coin", label: "Cost", milestone: "M3", summary: "Spend by day, model and role; per conversation; unpriced calls." },
   { slug: "prompt", group: "Configure", icon: "doc", label: "Prompt", milestone: "M4", summary: "System prompt versions and what changed between them." },

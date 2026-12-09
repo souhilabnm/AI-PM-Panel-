@@ -1,4 +1,7 @@
 /** Entry point for every way traces come in: pick the format, read the profile's mapping, store, report. Server only. */
+import { eq } from "drizzle-orm";
+import { projectDb } from "@/db/project-db";
+import { settings } from "@/db/project-schema";
 import { activeProfile } from "@/profile/store";
 import { parseChatCsv, parseChatJsonl } from "./chatlog";
 import { isOtlp, parseOtlpRequests, parseOtlpText } from "./otlp";
@@ -34,12 +37,17 @@ export function detectFormat(fileName: string, text: string): Format {
   return "chat-jsonl";
 }
 
+function storedRoles(projectId: string): Record<string, string> {
+  return (projectDb(projectId).select().from(settings).where(eq(settings.key, "role_mapping")).get()?.value as Record<string, string> | undefined) ?? {};
+}
+
 export function mappingFor(projectId: string): MappingOptions {
   const p = activeProfile(projectId)?.profile;
   return {
     conversationIdKey: p?.trace_mapping?.conversation_id,
     roleBySpanName: p?.trace_mapping?.role_by_span_name,
-    roleByModel: Object.fromEntries((p?.models ?? []).map((m) => [m.id, m.role])),
+    // Roles the PM accepted on the Setup page, then the profile's own (the profile wins).
+    roleByModel: { ...storedRoles(projectId), ...Object.fromEntries((p?.models ?? []).map((m) => [m.id, m.role])) },
   };
 }
 

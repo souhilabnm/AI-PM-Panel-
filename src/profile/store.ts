@@ -9,6 +9,7 @@ import { configVersions, guardrailRules, prices, settings } from "@/db/project-s
 import { updateProject } from "@/projects/registry";
 import { recomputeCosts } from "@/cost/price";
 import { sameModel } from "@/ingest/types";
+import { snapshot as snapshotGuardrails } from "@/guardrails/rules";
 import { parseProfile, type BotProfile, type ProfileIssue } from "./schema";
 
 export type SaveResult =
@@ -72,6 +73,7 @@ export function saveProfile(projectId: string, yamlText: string, promptFile?: { 
     if (profile.timezone) put("timezone", profile.timezone);
   });
 
+  snapshotGuardrails(projectId, `from ${version}`);
   if (profile.timezone) updateProject(projectId, { timezone: profile.timezone });
   for (const m of profile.models ?? []) {
     if (!(profile.prices ?? []).some((p) => sameModel(p.model, m.id)))
@@ -93,4 +95,10 @@ export function activeProfile(projectId: string): { profile: BotProfile; yaml: s
 export function activePrompt(projectId: string): { text: string; version: string } | null {
   const row = projectDb(projectId).select().from(configVersions).where(and(eq(configVersions.kind, "prompt"), eq(configVersions.active, true))).get();
   return row ? { text: row.content, version: row.version } : null;
+}
+
+/** Every system prompt version, newest first. */
+export function promptVersions(projectId: string) {
+  return projectDb(projectId).select().from(configVersions).where(eq(configVersions.kind, "prompt")).all()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
 }

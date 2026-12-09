@@ -60,6 +60,15 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Setup:** the panel proposes prices for unpriced models, roles for model calls with none, outcomes found in traces, and guardrail checks and judge criteria drafted from the system prompt (by simple sentence rules, no model). Nothing is active until you accept it, after editing if you like; rejected proposals can be reopened.
 - **Prompt:** every system prompt version, with a line-by-line diff between any two.
 
+## Judge and evals
+
+- **Judge model:** you choose the provider (OpenAI-compatible, Anthropic or Google Gemini) and the model; there is no default. The key is read from an environment variable in `.env.local` and never stored in the project. Any `/chat/completions` server works through the OpenAI-compatible option (OpenRouter, Ollama, vLLM…).
+- **Criteria:** from accepted Setup drafts or written on the Judge page. Each has a rubric and is compared either with one review question or with your overall pass / fail. Your own failure reasons are sent to the judge as examples.
+- **Calibration:** run the judge on conversations you reviewed. Each criterion shows how often it agrees with you, and where it doesn't. It is *calibrated* once it agrees at least as often as your threshold (80% unless you change it) on 10 or more reviews. Editing the rubric starts a new version and needs calibrating again.
+- **Judge rules** from Guardrails are checked in the same runs.
+- **Evals:** code checks (every message answered, no failed step, no guardrail hit) and the judge's verdicts, with pass rates per check and per language, and the failures with the judge's reasons.
+- Judge calls are recorded under the role `judge` and counted as test spend in Cost, apart from real conversations.
+
 ## Roadmap
 
 | Milestone | What you get |
@@ -69,7 +78,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M2 | Conversations, review, failure tags ✅ |
 | M3 | Cost, metrics, overview ✅ |
 | M4 | Guardrail checks, setup proposals ✅ |
-| M5 | LLM judge and calibration |
+| M5 | LLM judge and calibration ✅ |
 | M6 | Linked chatbot, test runs, model comparison |
 | M7 | Project export / import, colleague-ready |
 | M8 | Desktop installers (Windows, Mac) |

@@ -4,6 +4,7 @@ import { listRules, describeRule, guardrailVersions } from "@/guardrails/rules";
 import { botGuardrails, ensureGuardrailChecks, storedHits } from "@/guardrails/check";
 import { Badge, Banner, Empty, PageHeader, Panel, SectionTitle, Tile, Tiles } from "@/ui/ui";
 import { fmtDate } from "@/lib/format";
+import { judgeResults } from "@/evals/judge";
 import { RuleForm, RuleRowActions, RerunButton } from "./rule-form";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,9 @@ export default async function GuardrailsPage({ params, searchParams }: { params:
   const conversations = new Set(hits.map((h) => h.traceId)).size;
   const judgeRules = rules.filter((r) => r.active && r.kind === "llm_check");
   const missed = hits.filter((h) => !h.botBlocked).length;
+  const judged = judgeResults(projectId).filter((r) => r.check.startsWith("judge-rule:"));
+  const judgeFails = new Map<string, number>(), judgeRan = new Set<string>();
+  for (const r of judged) { const id = r.check.slice("judge-rule:".length); judgeRan.add(id); if (r.passed === false) judgeFails.set(id, (judgeFails.get(id) ?? 0) + 1); }
 
   return (
     <>
@@ -35,7 +39,7 @@ export default async function GuardrailsPage({ params, searchParams }: { params:
 
       {judgeRules.length > 0 && (
         <Banner tone="info">
-          {judgeRules.length === 1 ? "1 rule needs" : `${judgeRules.length} rules need`} a judge model to be checked: {judgeRules.map((r) => r.id.split(":")[1]).join(", ")}. They run once the Judge is set up (M5).
+          {judgeRules.length === 1 ? "1 rule is" : `${judgeRules.length} rules are`} checked by the judge model, not here: {judgeRules.map((r) => r.id.split(":")[1]).join(", ")}. <Link href={`${base}/judge`} className="underline underline-offset-2">Run the judge</Link>; failures show in Evals.
         </Banner>
       )}
 
@@ -63,7 +67,9 @@ export default async function GuardrailsPage({ params, searchParams }: { params:
                 <td className="py-2.5 pr-4 whitespace-nowrap">{WHERE[r.appliesTo]}</td>
                 <td className="py-2.5 pr-4 text-phx-text max-w-[28rem]">{describeRule(r)}</td>
                 <td className="py-2.5 pr-4 text-right tabular-nums">
-                  {r.kind === "llm_check" ? <span className="text-phx-muted" title="Needs a judge model">—</span>
+                  {r.kind === "llm_check" ? (judgeRan.has(r.id)
+                      ? judgeFails.get(r.id) ? <Link href={`${base}/evals?check=${encodeURIComponent(`judge-rule:${r.id}`)}#failures`} className="text-phx-bad underline underline-offset-2" title="Judge verdicts">{judgeFails.get(r.id)}</Link> : <span title="Judge verdicts">0</span>
+                      : <span className="text-phx-muted" title="Not judged yet">—</span>)
                     : byRule.get(r.id) ? <Link href={`?rule=${encodeURIComponent(r.id)}#hits`} className="text-phx-bad underline underline-offset-2">{byRule.get(r.id)}</Link> : 0}
                 </td>
                 <td className="py-2.5 pr-4"><Badge tone={r.origin === "profile" ? "info" : "neutral"}>{ORIGIN[r.origin]}</Badge></td>

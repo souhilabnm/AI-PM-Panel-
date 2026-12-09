@@ -15,6 +15,13 @@
       "when": 1796813926349,
       "tag": "0001_lovely_tigra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796819167388,
+      "tag": "0002_dapper_ezekiel",
+      "breakpoints": true
     }
   ]
 }

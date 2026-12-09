@@ -125,6 +125,10 @@ export const judgeCriteria = sqliteTable("judge_criteria", {
   origin: text("origin", { enum: ["pm", "proposal"] }).notNull(),
   active: integer("active", { mode: "boolean" }).notNull().default(false),
   agreement: real("agreement"), // last calibration, 0..1
+  agreementN: integer("agreement_n"), // reviewed conversations the last calibration compared
+  calibratedAt: text("calibrated_at"),
+  /** The review question this criterion matches; its yes/no answers are the ground truth. Null = the overall pass/fail. */
+  questionId: text("question_id"),
   createdAt: text("created_at").notNull(),
 });
 

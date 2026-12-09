@@ -5,7 +5,7 @@ The installers are **not signed yet**, so Windows and macOS warn you the first t
 
 ## Get the installer
 
-Ask the person who shares the panel with you, or, if you can see the repository: **Actions → Desktop installers → the latest run → Artifacts**.
+Ask the person who shares the panel with you, or, if you can see the repository: **Actions → Desktop installers → the run for the latest version tag → Artifacts**. The installers are built from the `desktop` branch.
 
 | System | File |
 |---|---|

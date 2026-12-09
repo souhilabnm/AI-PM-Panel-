@@ -1,5 +1,6 @@
 # Builds the desktop installers on GitHub's machines: a .dmg needs a Mac, so it can't be built on Windows.
-# Run it from the Actions tab (Run workflow), or push a tag like v0.8.0. Installers are in the run's Artifacts.
+# Runs when a version tag (v0.8.0, …) is pushed for a commit on the desktop branch. Installers are in the run's Artifacts.
+# (The Run workflow button only appears for workflows on the default branch, so tags are the way here.)
 name: Desktop installers
 
 on:

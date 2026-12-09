@@ -4,13 +4,15 @@ A local panel for product managers to **trace, evaluate and cost an AI chatbot**
 Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: private preview for colleagues (milestones M0–M8 done; the Mac installer is built on GitHub and not yet tried on a Mac). See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
+> Status: private preview for colleagues. Desktop branch: milestones M0–M8 (the Mac installer is built on GitHub and not yet tried on a Mac). See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Desktop app
 
+> **This is the `desktop` branch: the installable version.** To work from the code instead (clone, `npm install`, `npm run dev`), use the `main` branch. Both have the same panel; this one adds the desktop app and its installers. Changes to the panel land on `main` first and are merged here.
+
 No Node.js or terminal needed: install **PM Panel** for Windows (`.exe`) or Mac (`.dmg`). The installers are unsigned for now, so Windows and macOS warn the first time; [`docs/INSTALL-DESKTOP.md`](docs/INSTALL-DESKTOP.md) explains what to click, where your data and keys live, and how to update.
 
-The installers come from **Actions → Desktop installers** (run it, or push a tag like `v0.8.0`). On your own machine, `npm run desktop:build` builds the installer for that system into `dist-desktop/`, and `npm run desktop:dev` opens the app without installing it.
+**Making the installers:** push a version tag on this branch, for example `git tag v0.8.0 desktop` then `git push origin v0.8.0`. GitHub builds the `.exe` and the `.dmg` (**Actions → Desktop installers**, files under the run's Artifacts). Keep the tag in step with `version` in `electron/package.json`. On your own machine, `npm run desktop:build` builds the installer for that system into `dist-desktop/`, and `npm run desktop:dev` opens the app without installing it.
 
 ## Quick start (from the code)
 

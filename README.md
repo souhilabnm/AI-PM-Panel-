@@ -4,7 +4,13 @@ A local panel for product managers to **trace, evaluate and cost an AI chatbot**
 Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: private preview for colleagues (milestones M0–M7 done; desktop installers next). See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
+> Status: private preview for colleagues (milestones M0–M7 done).
+
+**Two ways to use it**
+- **From the code** (this `main` branch): clone, `npm install`, `npm run dev`. For people comfortable with a terminal, or who want to change the panel.
+- **As an app** (the `desktop` branch): a Windows `.exe` or Mac `.dmg` installer, no Node.js or terminal. See that branch's README and `docs/INSTALL-DESKTOP.md`.
+
+See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Quick start
 
@@ -117,7 +123,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M5 | LLM judge and calibration ✅ |
 | M6 | Linked chatbot, test runs, model comparison ✅ |
 | M7 | Project export / import, colleague-ready ✅ |
-| M8 | Desktop installers (Windows, Mac) |
+| M8 | Desktop installers (Windows, Mac): on the `desktop` branch |
 
 ## Development
 

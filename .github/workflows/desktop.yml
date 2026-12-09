@@ -1,0 +1,40 @@
+# Builds the desktop installers on GitHub's machines: a .dmg needs a Mac, so it can't be built on Windows.
+# Run it from the Actions tab (Run workflow), or push a tag like v0.8.0. Installers are in the run's Artifacts.
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            files: dist-desktop/*.dmg
+          - os: windows-latest
+            files: dist-desktop/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run desktop:build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false" # unsigned for now (spec §16)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-panel-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30

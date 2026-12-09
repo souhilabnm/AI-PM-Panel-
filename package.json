@@ -13,7 +13,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "sample-bot": "node examples/sample-bot/server.mjs"
+    "sample-bot": "node examples/sample-bot/server.mjs",
+    "desktop:prepare": "node scripts/desktop-prepare.mjs",
+    "desktop:dev": "node node_modules/electron/install.js && npm run desktop:prepare && electron electron",
+    "desktop:build": "npm run desktop:prepare && electron-builder --publish never"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
@@ -31,8 +34,68 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.0"
+  },
+  "build": {
+    "appId": "app.pmpanel.desktop",
+    "productName": "PM Panel",
+    "electronVersion": "45.5.0",
+    "directories": {
+      "app": "electron",
+      "output": "dist-desktop",
+      "buildResources": "electron/build"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "desktop-build/server",
+        "to": "server"
+      }
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "artifactName": "PM-Panel-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "PM Panel"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "identity": "-"
+    },
+    "dmg": {
+      "title": "PM Panel ${version}"
+    },
+    "afterPack": "scripts/desktop-afterpack.cjs"
   }
 }

@@ -14,7 +14,8 @@ function L({ label, hint, children }: { label: string; hint?: React.ReactNode; c
 
 export type ProviderInfo = { id: string; label: string; keyEnv: string; needsUrl: boolean; keySet: boolean };
 
-export function JudgeModelForm({ projectId, providers, current, threshold }: {
+export function JudgeModelForm({ projectId, providers, current, threshold, keysPlace }: {
+  keysPlace: string;
   projectId: string; providers: ProviderInfo[]; current: { provider: string; model: string; baseUrl?: string; keyEnv?: string } | null; threshold: number;
 }) {
   const [v, setV] = useState({ provider: current?.provider ?? "", model: current?.model ?? "", baseUrl: current?.baseUrl ?? "", keyEnv: current?.keyEnv ?? "", threshold: String(Math.round(threshold * 100)) });
@@ -50,7 +51,7 @@ export function JudgeModelForm({ projectId, providers, current, threshold }: {
           </L>
         )}
         {p && (
-          <L label="Key environment variable (optional)" hint={<>Reads the key from <code className="font-mono">{keyName}</code> in .env.local. {local ? <span>Not needed for a local server.</span> : keySet === true ? <span className="text-phx-ok">Found.</span> : keySet === false ? <span className="text-phx-bad">Not set: add it and restart the panel.</span> : null}</>}>
+          <L label="Key environment variable (optional)" hint={<>Reads the key from <code className="font-mono">{keyName}</code> in {keysPlace}. {local ? <span>Not needed for a local server.</span> : keySet === true ? <span className="text-phx-ok">Found.</span> : keySet === false ? <span className="text-phx-bad">Not set: add it and restart the panel.</span> : null}</>}>
             <input value={v.keyEnv} onChange={set("keyEnv")} placeholder={p.keyEnv} className={`${field} w-full font-mono`} />
           </L>
         )}

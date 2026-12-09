@@ -11,3 +11,5 @@ next-env.d.ts
 *.pmpanel
 .DS_Store
 Thumbs.db
+desktop-build/
+dist-desktop/

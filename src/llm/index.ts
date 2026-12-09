@@ -5,6 +5,7 @@
  * Anthropic Messages, and Google Gemini.
  */
 import { z } from "zod";
+import { keysPlace } from "@/lib/paths";
 
 export const PROVIDERS = {
   openai_compatible: { label: "OpenAI-compatible", keyEnv: "OPENAI_API_KEY", needsUrl: true, defaultUrl: "https://api.openai.com/v1" },
@@ -34,7 +35,7 @@ export class LlmError extends Error {}
 export const callModel: Caller = async (choice, messages, opts = {}) => {
   const key = process.env[keyEnvOf(choice)];
   const local = choice.provider === "openai_compatible" && !!choice.baseUrl && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(choice.baseUrl);
-  if (!key && !local) throw new LlmError(`No API key: set ${keyEnvOf(choice)} in .env.local and restart the panel.`);
+  if (!key && !local) throw new LlmError(`No API key: set ${keyEnvOf(choice)} in ${keysPlace()} and restart the panel.`);
   const base = (choice.baseUrl || PROVIDERS[choice.provider].defaultUrl).replace(/\/$/, "");
   const maxTokens = opts.maxTokens ?? 600;
   const system = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");

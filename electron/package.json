@@ -1,0 +1,10 @@
+{
+  "name": "pm-panel-desktop",
+  "productName": "PM Panel",
+  "version": "0.8.0",
+  "description": "A local panel to trace, evaluate and cost an AI chatbot",
+  "author": "PM Panel",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs"
+}

@@ -59,7 +59,7 @@ export function DeleteSet({ projectId, name }: { projectId: string; name: string
 
 export type ProviderInfo = { id: string; label: string; keyEnv: string; needsUrl: boolean };
 
-export function SimulatorForm({ projectId, providers, current }: { projectId: string; providers: ProviderInfo[]; current: { provider: string; model: string; baseUrl?: string; keyEnv?: string } | null }) {
+export function SimulatorForm({ projectId, providers, current, keysPlace }: { keysPlace: string; projectId: string; providers: ProviderInfo[]; current: { provider: string; model: string; baseUrl?: string; keyEnv?: string } | null }) {
   const [v, setV] = useState({ provider: current?.provider ?? "", model: current?.model ?? "", baseUrl: current?.baseUrl ?? "", keyEnv: current?.keyEnv ?? "" });
   const [msg, setMsg] = useState<Msg>(null);
   const [pending, start] = useTransition();
@@ -71,7 +71,7 @@ export function SimulatorForm({ projectId, providers, current }: { projectId: st
         <L label="Provider"><select value={v.provider} onChange={set("provider")} required className={`${field} w-full`}><option value="" disabled>Choose…</option>{providers.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></L>
         <L label="Model id"><input value={v.model} onChange={set("model")} required className={`${field} w-full font-mono`} /></L>
         {p?.needsUrl && <L label="Base URL" hint="Empty for OpenAI."><input value={v.baseUrl} onChange={set("baseUrl")} placeholder="https://…/v1" className={`${field} w-full font-mono`} /></L>}
-        {p && <L label="Key environment variable (optional)" hint={<>Default <code className="font-mono">{p.keyEnv}</code>, in .env.local.</>}><input value={v.keyEnv} onChange={set("keyEnv")} placeholder={p.keyEnv} className={`${field} w-full font-mono`} /></L>}
+        {p && <L label="Key environment variable (optional)" hint={<>Default <code className="font-mono">{p.keyEnv}</code>, in {keysPlace}.</>}><input value={v.keyEnv} onChange={set("keyEnv")} placeholder={p.keyEnv} className={`${field} w-full font-mono`} /></L>}
       </div>
       <button disabled={pending} className={btn.primary}>{pending ? "Saving…" : "Save"}</button>
       <Note msg={msg} />

@@ -12,6 +12,7 @@ import { projectDb } from "@/db/project-db";
 import { settings } from "@/db/project-schema";
 import { activeProfile, activePrompt } from "@/profile/store";
 import type { BotProfile } from "@/profile/schema";
+import { keysPlace } from "@/lib/paths";
 
 export type Endpoint = NonNullable<BotProfile["endpoint"]>;
 export type Turn = { role: "user" | "bot"; text: string };
@@ -53,7 +54,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : null);
 
 export const callBot: BotCaller = async (ep, msg, timeoutMs) => {
   const token = ep.auth_env ? process.env[ep.auth_env] : undefined;
-  if (ep.auth_env && !token) throw new EndpointError(`The bot's token is not set: add ${ep.auth_env} to .env.local and restart the panel.`);
+  if (ep.auth_env && !token) throw new EndpointError(`The bot's token is not set: add ${ep.auth_env} to ${keysPlace()} and restart the panel.`);
   const started = Date.now();
   let url: string, body: unknown;
   if (ep.type === "http") {

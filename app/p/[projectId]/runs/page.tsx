@@ -10,6 +10,7 @@ import { fmtDate, fmtMs, fmtUsd } from "@/lib/format";
 import { DeleteSet, EndpointOptionsForm, HealthButton, LiveRefresh, RunForm, SimulatorForm, UploadTestSet } from "./forms";
 import { pct } from "../judge/shared";
 import { STATUS_TONE } from "./shared";
+import { keysPlace } from "@/lib/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function RunsPage({ params }: { params: Promise<{ projectId
             <dt className="text-phx-muted">Link</dt><dd>{ep.type === "http" ? "HTTP endpoint" : "OpenAI-compatible model, with your system prompt"}</dd>
             <dt className="text-phx-muted">URL</dt><dd className="font-mono text-[12.5px] break-all">{ep.url}</dd>
             {ep.type === "openai_compatible" && <><dt className="text-phx-muted">Model</dt><dd className="font-mono text-[12.5px]">{chatbotModel(projectId) ?? "none in bot.yaml"}</dd></>}
-            <dt className="text-phx-muted">Token</dt><dd>{ep.auth_env ? <><code className="font-mono text-[12.5px]">{ep.auth_env}</code> {process.env[ep.auth_env] ? <span className="text-phx-ok">found</span> : <span className="text-phx-bad">not set in .env.local</span>}</> : "none"}</dd>
+            <dt className="text-phx-muted">Token</dt><dd>{ep.auth_env ? <><code className="font-mono text-[12.5px]">{ep.auth_env}</code> {process.env[ep.auth_env] ? <span className="text-phx-ok">found</span> : <span className="text-phx-bad">not set in {keysPlace()}</span>}</> : "none"}</dd>
           </dl>
           {ep.type === "openai_compatible" && <p className="text-xs text-phx-muted">This link calls the model directly: no retrieval, tools or guardrails of your bot. Use the HTTP link for faithful runs.</p>}
           <HealthButton projectId={projectId} />
@@ -111,7 +112,7 @@ export default async function RunsPage({ params }: { params: Promise<{ projectId
       <SectionTitle>Simulated customer</SectionTitle>
       <Panel><div className="p-4 space-y-3">
         <p className="text-sm text-phx-muted">A model plays the customer from each case&apos;s persona and scenario. You choose it; the panel never picks one.</p>
-        <SimulatorForm projectId={projectId} providers={providers} current={sim} />
+        <SimulatorForm projectId={projectId} providers={providers} current={sim} keysPlace={keysPlace()} />
       </div></Panel>
     </>
   );

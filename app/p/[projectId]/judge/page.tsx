@@ -9,6 +9,7 @@ import { Badge, Banner, Empty, PageHeader, Panel, SectionTitle, Tile, Tiles } fr
 import { fmtDate, fmtUsd } from "@/lib/format";
 import { CriterionForm, CriterionRowActions, JudgeModelForm, RunForm, RunLive } from "./forms";
 import { CalibrationBadge, pct } from "./shared";
+import { keysPlace } from "@/lib/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -109,7 +110,7 @@ export default async function JudgePage({ params }: { params: Promise<{ projectI
       )}
 
       <SectionTitle>Judge model</SectionTitle>
-      <Panel><div className="p-4"><JudgeModelForm projectId={projectId} providers={providers} current={s.model} threshold={s.threshold} /></div></Panel>
+      <Panel><div className="p-4"><JudgeModelForm projectId={projectId} providers={providers} current={s.model} threshold={s.threshold} keysPlace={keysPlace()} /></div></Panel>
 
       <SectionTitle>Add a criterion</SectionTitle>
       <Panel><div className="p-4"><CriterionForm projectId={projectId} questions={questions} /></div></Panel>

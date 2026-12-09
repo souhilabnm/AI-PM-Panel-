@@ -4,6 +4,11 @@ export function fmtDate(iso: string | null | undefined, timeZone: string, style:
   return new Date(iso).toLocaleString("en-GB", { timeZone, dateStyle: style === "full" ? "medium" : "short", timeStyle: style === "full" ? "medium" : "short" });
 }
 
+/** "14:32:05" in the project's timezone. */
+export function fmtTime(iso: string | null | undefined, timeZone: string): string {
+  return iso ? new Date(iso).toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+}
+
 export function fmtUsd(v: number | null | undefined): string {
   if (v == null) return "—";
   if (v === 0) return "$0";

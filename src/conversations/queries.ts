@@ -137,13 +137,13 @@ export function getConversation(projectId: string, traceId: string): Conversatio
 }
 
 /** The neighbours of a conversation in the same filtered list (newest first), for previous / next. */
-export function neighbours(projectId: string, traceId: string, f: ConversationFilters = {}): { prev: string | null; next: string | null; nextUnreviewed: string | null } {
+export function neighbours(projectId: string, traceId: string, f: ConversationFilters = {}): { prev: string | null; next: string | null; nextUnreviewed: string | null; position: string | null } {
   const db = raw(projectId);
   const w = where(f);
   const ids = (db.prepare(`SELECT t.id FROM traces t LEFT JOIN annotations a ON a.trace_id = t.id WHERE ${w.sql} ORDER BY t.started_at DESC, t.id`).all(...w.args) as { id: string }[]).map((r) => r.id);
   const i = ids.indexOf(traceId);
   const unreviewed = (db.prepare(`SELECT t.id FROM traces t LEFT JOIN annotations a ON a.trace_id = t.id WHERE t.kind = 'conversation' AND a.label IS NULL AND t.id != ? ORDER BY t.started_at DESC, t.id LIMIT 1`).get(traceId) as { id: string } | undefined)?.id ?? null;
-  return { prev: i > 0 ? ids[i - 1] : null, next: i >= 0 && i < ids.length - 1 ? ids[i + 1] : null, nextUnreviewed: unreviewed };
+  return { prev: i > 0 ? ids[i - 1] : null, next: i >= 0 && i < ids.length - 1 ? ids[i + 1] : null, nextUnreviewed: unreviewed, position: i >= 0 ? `${i + 1} / ${ids.length}` : null };
 }
 
 export function reviewProgress(projectId: string): { total: number; reviewed: number; pass: number; fail: number } {

@@ -6,6 +6,7 @@ import { DEFAULT_QUESTIONS } from "@/review/questions";
 import { fmtDate } from "@/lib/format";
 import { TagManager } from "./tag-manager";
 import { QuestionEditor } from "./question-editor";
+import { Badge, btn, PageHeader, SectionTitle, Tile, Tiles } from "@/ui/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -24,56 +25,49 @@ export default async function ReviewPage({ params }: { params: Promise<{ project
   const customised = JSON.stringify(questions) !== JSON.stringify(DEFAULT_QUESTIONS);
 
   return (
-    <div className="max-w-5xl space-y-10">
-      <header>
-        <h1 className="text-xl font-semibold">Review</h1>
-        <p className="mt-1 text-muted">Read conversations, mark them pass or fail, say why, then group the failures into tags. Your reasons become the judge&apos;s rubric later.</p>
-      </header>
+    <>
+      <PageHeader title="Review" description="Read conversations, mark them pass or fail, say why, then group the failures into tags. Your reasons become the judge's rubric later." right={firstUnreviewed ? <Link href={conv(firstUnreviewed.id)} className={btn.primary}>{p.reviewed ? "Continue reviewing" : "Start reviewing"}</Link> : null} />
 
       <section className="space-y-3">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Conversations" value={p.total} />
-          <Stat label="Reviewed" value={p.reviewed} sub={`${pct(p.reviewed)}%`} />
-          <Stat label="Pass" value={p.pass} tone="success" />
-          <Stat label="Fail" value={p.fail} tone="danger" />
-        </div>
+        <Tiles cols={4}>
+          <Tile label="Conversations" value={p.total.toLocaleString("en")} href={`/p/${projectId}/conversations`} linkLabel="Open" />
+          <Tile label="Reviewed" value={p.reviewed.toLocaleString("en")} sub={`${pct(p.reviewed)}% of all`} href={`/p/${projectId}/conversations?status=unreviewed`} linkLabel="To do" />
+          <Tile label="Pass" value={p.pass.toLocaleString("en")} tone={p.pass ? "ok" : undefined} href={`/p/${projectId}/conversations?status=pass`} linkLabel="Open" />
+          <Tile label="Fail" value={p.fail.toLocaleString("en")} tone={p.fail ? "bad" : undefined} href={`/p/${projectId}/conversations?status=fail`} linkLabel="Open" />
+        </Tiles>
         {p.total > 0 && (
-          <div className="flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label={`${p.pass} pass, ${p.fail} fail, ${p.total - p.reviewed} not reviewed`}>
-            <div className="bg-success" style={{ width: `${pct(p.pass)}%` }} />
-            <div className="bg-danger" style={{ width: `${pct(p.fail)}%` }} />
+          <div className="flex h-1.5 overflow-hidden rounded-full bg-phx-hover" role="img" aria-label={`${p.pass} pass, ${p.fail} fail, ${p.total - p.reviewed} not reviewed`}>
+            <div className="bg-phx-ok" style={{ width: `${pct(p.pass)}%` }} />
+            <div className="bg-phx-bad" style={{ width: `${pct(p.fail)}%` }} />
           </div>
         )}
-        {firstUnreviewed ? (
-          <Link href={conv(firstUnreviewed.id)} className="inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-white">
-            {p.reviewed ? "Continue reviewing" : "Start reviewing"}
-          </Link>
-        ) : p.total > 0 ? (
-          <p className="text-sm text-muted">Every conversation is reviewed.</p>
+        {firstUnreviewed ? null : p.total > 0 ? (
+          <p className="text-sm text-phx-muted">Every conversation is reviewed.</p>
         ) : (
-          <p className="text-sm text-muted">No conversations yet. <Link href={`/p/${projectId}/import`} className="text-accent hover:underline">Import traces</Link> first.</p>
+          <p className="text-sm text-phx-muted">No conversations yet. <Link href={`/p/${projectId}/import`} className="text-phx-link hover:underline">Import traces</Link> first.</p>
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-semibold">Failure tags</h2>
-        <p className="text-sm text-muted">Name the kinds of failure you see, so you can count them and track them over time.</p>
+      <section>
+        <SectionTitle>Failure tags</SectionTitle>
+        <p className="mb-3 text-sm text-phx-text">Name the kinds of failure you see, so you can count them and track them over time.</p>
         <TagManager projectId={projectId} tags={tags} />
       </section>
 
       {notes.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">Failures to group <span className="font-normal text-muted">({untagged.length} without a tag)</span></h2>
-          <ul className="space-y-2">
+        <section>
+          <SectionTitle right={<span className="text-xs text-phx-muted">{untagged.length} without a tag</span>}>Failures to group</SectionTitle>
+          <ul className="rounded-xl border border-phx-line divide-y divide-phx-line">
             {[...untagged, ...notes.filter((n) => n.tags.length > 0)].slice(0, 100).map((n) => (
-              <li key={n.traceId} className="rounded-lg border border-line bg-surface p-3 text-sm">
+              <li key={n.traceId} className="px-4 py-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={conv(n.traceId)} className="text-accent hover:underline">Open conversation</Link>
-                  <span className="text-xs text-muted">{n.tags.length ? n.tags.join(", ") : "no tag"} · {fmtDate(n.updatedAt, project.timezone)}</span>
+                  <Link href={conv(n.traceId)} className="text-phx-link hover:underline">Open conversation</Link>
+                  <span className="flex flex-wrap items-center gap-1.5 text-xs text-phx-muted">{n.tags.length ? n.tags.map((t) => <Badge key={t}>{t}</Badge>) : <Badge tone="warn">no tag</Badge>} {fmtDate(n.updatedAt, project.timezone)}</span>
                 </div>
-                {n.note && <p className="mt-1 whitespace-pre-wrap">{n.note}</p>}
+                {n.note && <p className="mt-1 whitespace-pre-wrap text-phx-fg" dir="auto">{n.note}</p>}
                 {Object.keys(n.reasons).length > 0 && (
                   <ul className="mt-1 space-y-0.5 text-xs">
-                    {Object.entries(n.reasons).map(([id, r]) => <li key={id}><span className="text-muted">{qText.get(id) ?? id} — </span>{r}</li>)}
+                    {Object.entries(n.reasons).map(([id, r]) => <li key={id}><span className="text-phx-muted">{qText.get(id) ?? id} — </span>{r}</li>)}
                   </ul>
                 )}
               </li>
@@ -82,25 +76,14 @@ export default async function ReviewPage({ params }: { params: Promise<{ project
         </section>
       )}
 
-      <section className="space-y-3">
-        <h2 className="font-semibold">Review questions</h2>
-        <p className="text-sm text-muted">
-          Write each question so that <strong>yes</strong> is good and it checks one thing only. Removing a question keeps past answers but no longer counts them.
+      <section>
+        <SectionTitle>Review questions</SectionTitle>
+        <p className="mb-3 text-sm text-phx-text max-w-3xl">
+          Write each question so that <span className="text-phx-fg">yes</span> is good and it checks one thing only. Removing a question keeps past answers but no longer counts them.
           {customised ? " You have customised these questions." : " These are the default questions."}
         </p>
         <QuestionEditor projectId={projectId} initial={questions} customised={customised} />
       </section>
-    </div>
-  );
-}
-
-function Stat({ label, value, sub, tone }: { label: string; value: number; sub?: string; tone?: "success" | "danger" }) {
-  return (
-    <div className="rounded-md border border-line bg-surface p-3">
-      <div className="text-xs text-muted">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "success" ? "text-success" : tone === "danger" ? "text-danger" : ""}`}>
-        {value.toLocaleString("en")}{sub && <span className="ml-1 text-sm font-normal text-muted">{sub}</span>}
-      </div>
-    </div>
+    </>
   );
 }

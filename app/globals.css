@@ -1,47 +1,60 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --border: #e4e4e0;
-  --text: #1c1c1a;
-  --muted: #6b6b66;
-  --accent: #2f5bd3;
-  --accent-soft: #e8eefc;
-  --danger: #b42318;
-  --success: #0f7a3e;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --surface: #1d1d1b;
-    --border: #2e2e2b;
-    --text: #ececea;
-    --muted: #9a9a94;
-    --accent: #7c9cf0;
-    --accent-soft: #232b40;
-    --danger: #f97066;
-    --success: #5fd38d;
-  }
-}
-
+/*
+ * Console look (Google AI Studio / Claude Console), light theme only, with Phoenix's trace anatomy.
+ * Brand: navy #323559 for actions and the current item, mint #aad9c8 for avatars and info banners.
+ * Red only for something broken or failed.
+ */
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-line: var(--border);
-  --color-ink: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-danger: var(--danger);
-  --color-success: var(--success);
+  --font-sans: var(--font-dm-sans), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-phx-bg: #ffffff;
+  --color-phx-panel: #f7f7f5;
+  --color-phx-hover: #efefec;
+  --color-phx-tile: #f7f7f5;
+  --color-phx-line: #ebeae5;
+  --color-phx-line-strong: #e2e1db;
+  --color-phx-fg: #262624;
+  --color-phx-text: #4a4a46;
+  --color-phx-muted: #7a7a74;
+  --color-phx-primary: #323559;
+  --color-phx-brand: #323559;
+  --color-phx-mint: #aad9c8;
+  --color-phx-mint-soft: #e8f5f0;
+  --color-phx-ok: #1a7f5a;
+  --color-phx-bad: #d03a2b;
+  --color-phx-bad-soft: #fdeceb;
+  --color-phx-ok-soft: #e7f4ed;
+  --color-phx-warn-soft: #fcf0e1;
+  --color-phx-info-soft: #e9f0fd;
+  --color-phx-warn: #b25e00;
+  --color-phx-info: #2563d9;
+  --color-phx-link: #2563d9;
+  --font-phx: var(--font-dm-sans), var(--font-plex-arabic), system-ui, sans-serif;
 }
 
-html, body {
-  background: var(--bg);
-  color: var(--text);
-}
+html { color-scheme: light; }
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-phx-bg);
+  color: var(--color-phx-fg);
+  font-family: var(--font-phx);
 }
+
+/* Arabic text: Plex Sans Arabic first. */
+:lang(ar) { font-family: var(--font-plex-arabic), var(--font-dm-sans), system-ui, sans-serif; }
+
+.phx details > summary { list-style: none; }
+.phx details > summary::-webkit-details-marker { display: none; }
+.phx details[open] > summary .phx-chev { transform: rotate(90deg); }
+
+/*
+ * No bold, soft lines: every border defaults to the soft line colour (Tailwind's default is currentColor),
+ * in the base layer so border-phx-* utilities still win. Weights stop at medium (500).
+ */
+@layer base {
+  .phx *, .phx ::before, .phx ::after { border-color: var(--color-phx-line); }
+}
+.phx .font-semibold, .phx .font-bold, .phx b, .phx strong { font-weight: 500; }
+.phx th { font-weight: 400; }
+.phx .font-title { font-weight: 500; letter-spacing: -0.015em; }

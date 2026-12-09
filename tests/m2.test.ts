@@ -73,7 +73,7 @@ describe("conversation list", () => {
 
   it("gives neighbours and the next unreviewed conversation", () => {
     const n = q.neighbours(pid, id("chat-502"));
-    expect(n).toEqual({ prev: id("csv-1"), next: id("chat-501"), nextUnreviewed: id("csv-2") });
+    expect(n).toEqual({ prev: id("csv-1"), next: id("chat-501"), nextUnreviewed: id("csv-2"), position: "3 / 6" });
   });
 });
 

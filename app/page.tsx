@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listProjects } from "@/projects/registry";
+import { Avatar, Empty, Icon, Logo, PageHeader, Panel, page } from "@/ui/ui";
 import { NewProjectForm } from "./new-project-form";
 
 export const dynamic = "force-dynamic";
@@ -9,39 +10,33 @@ export default function Home() {
   const timezones = Intl.supportedValuesOf("timeZone");
   if (!timezones.includes("UTC")) timezones.unshift("UTC");
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold">PM Panel</h1>
-        <p className="mt-1 text-muted">Trace, evaluate and cost your AI chatbot. Everything stays on this machine.</p>
-      </header>
+    <main className={`${page} mx-auto max-w-3xl`}>
+      <div className="mb-8 flex items-center gap-2"><Logo /><span className="text-[15px] font-medium">PM Panel</span></div>
+      <PageHeader title="Your projects" description="One project per chatbot: trace it, review it, evaluate it and track its cost. Everything stays on this machine." />
 
-      <section className="mb-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Your projects</h2>
-        {projects.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-line p-6 text-center text-muted">
-            No projects yet. Create one for your chatbot below.
-          </p>
-        ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-            {projects.map((p) => (
-              <li key={p.id}>
-                <Link href={`/p/${p.id}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-accent-soft">
-                  <span>
-                    <span className="block font-medium">{p.name}</span>
-                    {p.description && <span className="block text-sm text-muted">{p.description}</span>}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted">{p.timezone}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {projects.length === 0 ? (
+        <Empty title="No projects yet">Create one for your chatbot below.</Empty>
+      ) : (
+        <ul className="rounded-xl border border-phx-line divide-y divide-phx-line overflow-hidden">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link href={`/p/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-phx-panel">
+                <Avatar name={p.name} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-phx-fg">{p.name}</span>
+                  {p.description && <span className="block truncate text-xs text-phx-muted">{p.description}</span>}
+                </span>
+                <span className="shrink-0 text-xs text-phx-muted">{p.timezone}</span>
+                <Icon name="chevRight" className="w-4 h-4 text-phx-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <section className="rounded-lg border border-line bg-surface p-5">
-        <h2 className="mb-4 font-semibold">New project</h2>
+      <Panel title="New project" className="mt-8">
         <NewProjectForm timezones={timezones} defaultTimezone="UTC" />
-      </section>
+      </Panel>
     </main>
   );
 }

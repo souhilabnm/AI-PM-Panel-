@@ -1,22 +1,22 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProject } from "@/projects/registry";
+import { getProject, listProjects } from "@/projects/registry";
+import { page } from "@/ui/ui";
 import { Sidebar } from "./sidebar";
 
 export const dynamic = "force-dynamic";
 
+/** Console shell: quiet left sidebar, the page itself on white. */
 export default async function ProjectLayout({ children, params }: { children: React.ReactNode; params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const project = getProject(projectId);
   if (!project) notFound();
+  const projects = listProjects().map((p) => ({ id: p.id, name: p.name }));
   return (
     <div className="min-h-screen md:flex">
-      <aside className="border-b border-line bg-surface p-3 md:w-56 md:shrink-0 md:border-b-0 md:border-r md:p-4">
-        <Link href="/" className="mb-1 block text-xs text-muted hover:text-ink">← All projects</Link>
-        <div className="mb-3 truncate font-semibold" title={project.name}>{project.name}</div>
-        <Sidebar projectId={project.id} />
-      </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">{children}</main>
+      <Sidebar project={{ id: project.id, name: project.name }} projects={projects} />
+      <div className="flex-1 min-w-0">
+        <main className={page}>{children}</main>
+      </div>
     </div>
   );
 }

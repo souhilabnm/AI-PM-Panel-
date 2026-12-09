@@ -44,6 +44,10 @@ Cost is only computed from real token counts and the prices in your `bot.yaml` â
 - **Review:** answer yes / no / n/a questions in three angles â€” honesty, helpfulness, harmlessness. Any "no" fails the conversation and asks why (quote the reply); every question answered with no "no" passes it. A quick pass / fail is there while you have not answered the questions.
 - **Failure tags:** group failures into named tags; the Review page lists failures still without a tag. Each project can edit its review questions.
 
+## Design
+
+The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`, prefix `phx-`): a console look in the style of Google AI Studio and Claude Console, with Phoenix's trace anatomy. Light theme, DM Sans (IBM Plex Sans Arabic for Arabic). Pages are built from its parts: `PageHeader`, `Tile`, `Panel`, `SectionTitle`, `FilterSelect`, `Drawer`, `Badge`, `btn`, `field`.
+
 ## Roadmap
 
 | Milestone | What you get |

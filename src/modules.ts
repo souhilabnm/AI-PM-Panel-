@@ -11,6 +11,7 @@ export type PanelModule = {
 
 export const MODULES: PanelModule[] = [
   { slug: "", group: "", icon: "home", label: "Overview", milestone: "M3", summary: "Volume, pass rate, cost and guardrail hits at a glance." },
+  { slug: "connect", group: "Configure", icon: "external", label: "Connect", milestone: "M9", summary: "Give the panel your agent's code; it drafts the profile." },
   { slug: "import", group: "Configure", icon: "inbox", label: "Import", milestone: "M1", summary: "Drag and drop trace files, or receive traces live." },
   { slug: "conversations", group: "Observe", icon: "chat", label: "Conversations", milestone: "M2", summary: "Every conversation with its turns, model calls, tools, retrieval and guardrails." },
   { slug: "review", group: "Observe", icon: "clipboard", label: "Review", milestone: "M2", summary: "Mark conversations pass or fail, write notes and group failures into tags." },

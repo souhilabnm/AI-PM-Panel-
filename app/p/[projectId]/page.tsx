@@ -11,7 +11,6 @@ import { StackedDaily } from "@/ui/charts";
 import { fmtDate, fmtUsd } from "@/lib/format";
 import { RangePicker } from "./range-picker";
 import { MetricBar } from "./metrics/shared";
-import { deleteProjectAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -139,14 +138,7 @@ export default async function Overview({ params, searchParams }: { params: Promi
         <dt className="text-phx-muted">Timezone</dt><dd>{project.timezone}</dd>
         <dt className="text-phx-muted">Created</dt><dd>{fmtDate(project.createdAt, project.timezone, "full")}</dd>
       </dl>
-      <form action={deleteProjectAction} className="mt-10">
-        <input type="hidden" name="id" value={project.id} />
-        <details className="text-sm">
-          <summary className="cursor-pointer text-phx-muted hover:text-phx-fg">Delete project…</summary>
-          <p className="mt-2 text-phx-text">This deletes the project and all its data on this machine. It cannot be undone.</p>
-          <button className={`${btn.danger} mt-3`}>Delete {project.name}</button>
-        </details>
-      </form>
+      <p className="mt-10 text-sm text-phx-muted">To export or delete this project, open <Link href={`/p/${project.id}/settings#delete`} className="text-phx-link underline underline-offset-2">Settings</Link>.</p>
     </>
   );
 }

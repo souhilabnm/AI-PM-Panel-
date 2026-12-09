@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createProject, deleteProject } from "@/projects/registry";
+import { createProject, deleteProject, getProject } from "@/projects/registry";
 
 export type FormState = { error?: string; values?: Record<string, string> };
 
@@ -27,8 +27,16 @@ export async function createProjectAction(_prev: FormState, form: FormData): Pro
   redirect(`/p/${id}${first}`);
 }
 
-export async function deleteProjectAction(form: FormData) {
-  deleteProject(String(form.get("id") ?? ""));
+/** Deletes a project once the PM has typed its exact name (checked here too, not only in the form). */
+export async function deleteProjectAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const project = getProject(String(form.get("id") ?? ""));
+  if (!project) return { error: "This project no longer exists." };
+  if (String(form.get("confirm") ?? "").trim() !== project.name.trim()) return { error: `Type the project's name, ${project.name}, to delete it.` };
+  try {
+    deleteProject(project.id);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "The project could not be deleted." };
+  }
   revalidatePath("/");
   redirect("/");
 }

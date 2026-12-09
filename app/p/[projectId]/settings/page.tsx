@@ -4,6 +4,7 @@ import { prices } from "@/db/project-schema";
 import { activeProfile, activePrompt } from "@/profile/store";
 import { getProject } from "@/projects/registry";
 import { ProfileForm } from "./profile-form";
+import { DeleteProject } from "../delete-project";
 import { RestoreDefault } from "./custom-panel";
 import { customDir, listFiles, loadCustom } from "@/custom/store";
 import { btn, PageHeader, Panel, SectionTitle, TitleBadge } from "@/ui/ui";
@@ -122,6 +123,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
           <p className="text-xs text-phx-muted">Without text: messages, replies, raw payloads, review notes and reasons, guardrail snippets and judge reasons are left out. Counts, tokens, cost, times, labels and tags stay, and so does your own material (bot.yaml, prompt, criteria, rules, test sets).</p>
         </div>
       </Panel>
+      <div id="delete" className="scroll-mt-6"><SectionTitle>Delete this project</SectionTitle></div>
+      <Panel><DeleteProject id={project.id} name={project.name} /></Panel>
     </>
   );
 }

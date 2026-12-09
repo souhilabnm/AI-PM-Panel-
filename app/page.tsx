@@ -34,8 +34,8 @@ export default function Home() {
           <PageHeader title="Your projects" description="One project per AI agent (a chatbot, a grader, an assistant…): trace it, review it, evaluate it and track its cost. Everything stays on this machine." />
           <ul className="rounded-xl border border-phx-line divide-y divide-phx-line overflow-hidden">
             {projects.map((p) => (
-              <li key={p.id}>
-                <Link href={`/p/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-phx-panel">
+              <li key={p.id} className="flex items-center hover:bg-phx-panel">
+                <Link href={`/p/${p.id}`} className="flex flex-1 min-w-0 items-center gap-3 px-4 py-3">
                   <Avatar name={p.name} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-phx-fg">{p.name}</span>
@@ -44,6 +44,7 @@ export default function Home() {
                   <span className="shrink-0 text-xs text-phx-muted">{p.timezone}</span>
                   <Icon name="chevRight" className="w-4 h-4 text-phx-muted" />
                 </Link>
+                <Link href={`/p/${p.id}/settings#delete`} className="shrink-0 px-4 py-3 text-xs text-phx-muted hover:text-phx-bad" title={`Delete ${p.name}`}>Delete…</Link>
               </li>
             ))}
           </ul>

@@ -4,7 +4,7 @@ A local panel for product managers to **trace, evaluate and cost an AI chatbot**
 Import your bot's traces, review conversations, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: early (milestone M1 — profile and trace import). Private preview for colleagues. See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
+> Status: early (milestone M2 — conversations and review). Private preview for colleagues. See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Quick start
 
@@ -38,13 +38,19 @@ Open http://localhost:3100 and create a project for your chatbot.
 Samples are in [`examples/traces`](examples/traces). Every import gives a report: what came in, what is missing and which features that turns off, fields the panel did not map, and problems by line.
 Cost is only computed from real token counts and the prices in your `bot.yaml` — never estimated.
 
+## Reviewing conversations
+
+- **Conversations:** search messages, filter by review status, failure tag, outcome and language; open one to see every turn with its steps (model calls, retrieval, tools, errors), tokens and cost.
+- **Review:** answer yes / no / n/a questions in three angles — honesty, helpfulness, harmlessness. Any "no" fails the conversation and asks why (quote the reply); every question answered with no "no" passes it. A quick pass / fail is there while you have not answered the questions.
+- **Failure tags:** group failures into named tags; the Review page lists failures still without a tag. Each project can edit its review questions.
+
 ## Roadmap
 
 | Milestone | What you get |
 |---|---|
 | M0 | Projects and the empty panel ✅ |
 | M1 | Bot profile, trace import, import report ✅ |
-| M2 | Conversations, review, failure tags |
+| M2 | Conversations, review, failure tags ✅ |
 | M3 | Cost, metrics, overview |
 | M4 | Guardrail checks, setup proposals |
 | M5 | LLM judge and calibration |

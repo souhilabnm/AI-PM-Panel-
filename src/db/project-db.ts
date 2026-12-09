@@ -28,6 +28,12 @@ export function projectDb(projectId: string): ProjectDb {
   return db;
 }
 
+/** The raw better-sqlite3 handle, for read queries that are clearer in SQL. */
+export function projectRaw(projectId: string): Database.Database {
+  projectDb(projectId);
+  return open.get(projectId)!.raw;
+}
+
 export function closeProjectDb(projectId: string) {
   open.get(projectId)?.raw.close();
   open.delete(projectId);

@@ -9,6 +9,7 @@
   --accent: #2f5bd3;
   --accent-soft: #e8eefc;
   --danger: #b42318;
+  --success: #0f7a3e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --accent: #7c9cf0;
     --accent-soft: #232b40;
     --danger: #f97066;
+    --success: #5fd38d;
   }
 }
 
@@ -33,6 +35,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
+  --color-success: var(--success);
 }
 
 html, body {

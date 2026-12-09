@@ -69,6 +69,17 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Evals:** code checks (every message answered, no failed step, no guardrail hit) and the judge's verdicts, with pass rates per check and per language, and the failures with the judge's reasons.
 - Judge calls are recorded under the role `judge` and counted as test spend in Cost, apart from real conversations.
 
+## Test runs and models
+
+- **Link your chatbot** with `endpoint` in `bot.yaml`:
+  - `http`: the panel sends `POST {url}` with `{"session_id", "message", "metadata": {"model"?}}` and expects `{"reply", "trace_id"?, "ended"?}`. The token, if any, comes from the env var named in `auth_env`.
+  - `openai_compatible`: the panel calls the model at `{url}/chat/completions` with your system prompt (no retrieval or tools, so less faithful).
+  - "Check the link" sends one message; timeout and wait between messages are set on the Test runs page.
+- **Try it with the sample bot** (rule-based, no model): `npm run sample-bot` (port 3200), upload `examples/bot.yaml`, then upload `examples/tests/sample-tests.csv` on the Test runs page.
+- **Test sets** are CSV, one row per user message: `case_id, message`, and optionally `language, scenario, expected_outcome, persona, notes`. Rows with the same `case_id` form one conversation. A case with a persona or scenario and no message is for the **simulated customer**, a model you choose (no default).
+- **Runs** record each case as a test conversation, which you can open, review and judge like a real one; they never count in real-conversation metrics or cost. Tick "Judge the replies" to judge the run with your active criteria.
+- **Models:** run the same set with several models (sent to your bot as `metadata.model`, or called directly with the OpenAI-compatible link) and compare judge pass rate, completion, reply time and cost per case. The panel shows the data; it never picks a model.
+
 ## Roadmap
 
 | Milestone | What you get |
@@ -79,7 +90,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M3 | Cost, metrics, overview ✅ |
 | M4 | Guardrail checks, setup proposals ✅ |
 | M5 | LLM judge and calibration ✅ |
-| M6 | Linked chatbot, test runs, model comparison |
+| M6 | Linked chatbot, test runs, model comparison ✅ |
 | M7 | Project export / import, colleague-ready |
 | M8 | Desktop installers (Windows, Mac) |
 

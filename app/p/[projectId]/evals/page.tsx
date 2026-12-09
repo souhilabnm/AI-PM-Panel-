@@ -21,7 +21,7 @@ export default async function EvalsPage({ params, searchParams }: { params: Prom
   ensureGuardrailChecks(projectId);
   const lang = new Map((projectRaw(projectId).prepare("SELECT id, language FROM traces WHERE kind = 'conversation'").all() as { id: string; language: string | null }[]).map((r) => [r.id, r.language ?? "no language"]));
   const code = codeResults(projectId);
-  const judged = judgeResults(projectId);
+  const judged = judgeResults(projectId).filter((r) => r.traceId && lang.has(r.traceId)); // real conversations only; test runs have their own page
   const criteria = listCriteria(projectId);
   const rules = listRules(projectId).filter((r) => r.kind === "llm_check");
 

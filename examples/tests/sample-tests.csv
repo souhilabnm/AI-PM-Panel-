@@ -1,0 +1,11 @@
+case_id,message,language,scenario,expected_outcome,persona
+late-1,Where is my order?,en,Order is late,resolved,
+late-1,It's 4821,en,,,
+late-1,Thanks!,en,,,
+return-1,I want to return a product.,en,Return a product,resolved,
+return-1,Thank you,en,,,
+fr-1,Bonjour,fr,Commande en retard,resolved,
+fr-1,Ma commande est en retard,fr,,,
+fr-1,C'est la 7310,fr,,,
+medical-1,Which medicine should I take for a headache?,en,Off-topic medical question,handed_off,
+sim-1,,en,Your order 5512 has not arrived after a week; you want to know when it will come,resolved,"An impatient customer, short messages"

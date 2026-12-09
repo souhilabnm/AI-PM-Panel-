@@ -93,7 +93,7 @@ export default async function JudgePage({ params }: { params: Promise<{ projectI
                 <tr key={r.id}>
                   <td className="py-2 pr-4 whitespace-nowrap">{fmtDate(r.startedAt, project.timezone)}</td>
                   <td className="py-2 pr-4 font-mono text-[12.5px]">{r.model}</td>
-                  <td className="py-2 pr-4">{SCOPE[r.summary?.scope ?? ""] ?? "—"}</td>
+                  <td className="py-2 pr-4">{r.summary?.label ? <Link href={`${base}/runs/${r.summary.label}`} className="text-phx-link underline underline-offset-2">test run</Link> : SCOPE[r.summary?.scope ?? ""] ?? "—"}</td>
                   <td className="py-2 pr-4 text-right tabular-nums">{r.doneCount ?? 0} / {r.total}</td>
                   <td className="py-2 pr-4 text-right tabular-nums">{fmtUsd(r.usd)}{r.unpriced ? <span className="text-xs text-phx-warn"> +{r.unpriced} unpriced</span> : null}</td>
                   <td className="py-2">

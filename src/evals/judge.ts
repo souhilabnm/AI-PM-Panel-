@@ -101,25 +101,25 @@ export function pickConversations(projectId: string, scope: Scope, checks: Check
   return all.filter((id) => checks.some((c) => !done.has(`${id}|${c.id}`))).slice(0, limit);
 }
 
-export type RunSummary = { judged: number; failedCalls: number; error?: string; estimate?: string };
+export type RunSummary = { judged: number; failedCalls: number; error?: string; label?: string };
 
 /**
  * Runs the judge. Returns the run id at once; the work continues in the background (onDone at the end).
  * Every model call is recorded as a span with role "judge" under a test trace for this run.
  */
-export function startJudgeRun(projectId: string, opts: { scope: Scope; limit: number; checkIds?: string[] }, caller: Caller = callModel): { runId: string; done: Promise<void> } {
+export function startJudgeRun(projectId: string, opts: { scope: Scope; limit: number; checkIds?: string[]; traceIds?: string[]; label?: string }, caller: Caller = callModel): { runId: string; done: Promise<void> } {
   const s = judgeSettings(projectId);
   if (!s.model) throw new Error("Choose the judge's provider and model first");
   const checks = activeChecks(projectId).filter((c) => !opts.checkIds?.length || opts.checkIds.includes(c.id));
   if (!checks.length) throw new Error("No active criteria or judge rules to run");
-  const ids = pickConversations(projectId, opts.scope, checks, opts.limit);
+  const ids = opts.traceIds ? opts.traceIds.slice(0, opts.limit) : pickConversations(projectId, opts.scope, checks, opts.limit);
   if (!ids.length) throw new Error(opts.scope === "reviewed" ? "Review some conversations first: calibration compares the judge with your reviews" : "Nothing left to judge");
 
   const db = projectDb(projectId);
   const runId = `judge-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomBytes(2).toString("hex")}`;
   const at = new Date().toISOString();
   const model = s.model;
-  db.insert(evalRuns).values({ id: runId, provider: model.provider, model: model.model, promptVersion: activePrompt(projectId)?.version ?? null, status: "running", total: ids.length * checks.length, doneCount: 0, customer: "judge", summary: { scope: opts.scope, checks: checks.map((c) => c.id) }, startedAt: at }).run();
+  db.insert(evalRuns).values({ id: runId, provider: model.provider, model: model.model, promptVersion: activePrompt(projectId)?.version ?? null, status: "running", total: ids.length * checks.length, doneCount: 0, customer: "judge", summary: { scope: opts.scope, checks: checks.map((c) => c.id), label: opts.label }, startedAt: at }).run();
   const traceId = `t_${runId}`;
   db.insert(traces).values({ id: traceId, kind: "test", source: `judge:${runId}`, evalRunId: runId, startedAt: at }).run();
   RUNNING.add(`${projectId}/${runId}`);
@@ -158,11 +158,11 @@ export function startJudgeRun(projectId: string, opts: { scope: Scope; limit: nu
         }
       }
       calibrate(projectId);
-      db.update(evalRuns).set({ status: failed && failed === n ? "failed" : "done", endedAt: new Date().toISOString(), summary: { scope: opts.scope, checks: checks.map((c) => c.id), judged: n - failed, failedCalls: failed, error: lastError } }).where(eq(evalRuns.id, runId)).run();
+      db.update(evalRuns).set({ status: failed && failed === n ? "failed" : "done", endedAt: new Date().toISOString(), summary: { scope: opts.scope, checks: checks.map((c) => c.id), label: opts.label, judged: n - failed, failedCalls: failed, error: lastError } }).where(eq(evalRuns.id, runId)).run();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       calibrate(projectId);
-      db.update(evalRuns).set({ status: msg === "stopped" ? "stopped" : "failed", endedAt: new Date().toISOString(), summary: { scope: opts.scope, checks: checks.map((c) => c.id), judged: n - failed, failedCalls: failed, error: msg === "stopped" ? undefined : msg } }).where(eq(evalRuns.id, runId)).run();
+      db.update(evalRuns).set({ status: msg === "stopped" ? "stopped" : "failed", endedAt: new Date().toISOString(), summary: { scope: opts.scope, checks: checks.map((c) => c.id), label: opts.label, judged: n - failed, failedCalls: failed, error: msg === "stopped" ? undefined : msg } }).where(eq(evalRuns.id, runId)).run();
     } finally {
       RUNNING.delete(`${projectId}/${runId}`);
       db.update(traces).set({ endedAt: new Date().toISOString() }).where(eq(traces.id, traceId)).run();

@@ -1,0 +1,2 @@
+# Claude Code skills ship with Unix line endings (tests/m10-m11 checks the installed files).
+claude/skills/** text eol=lf

@@ -17,14 +17,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          # Intel Mac: the Apple-silicon machines were too busy to pick the job up. It builds both the arm64 and x64 .dmg.
+          - os: macos-15-intel
             files: dist-desktop/*.dmg
           - os: windows-latest
             files: dist-desktop/*.exe
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -33,7 +34,7 @@ jobs:
       - run: npm run desktop:build
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false" # unsigned for now (spec §16)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pm-panel-${{ matrix.os }}
           path: ${{ matrix.files }}

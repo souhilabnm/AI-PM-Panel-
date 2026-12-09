@@ -14,7 +14,7 @@ See [`docs/SPEC.md`](docs/SPEC.md) for the full plan.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 22 or newer (the current LTS is fine) and [Git](https://git-scm.com). The repository is private: ask its owner to add your GitHub account first.
+You need [Node.js](https://nodejs.org) 22 or newer (the current LTS is fine) and [Git](https://git-scm.com). 
 
 ```bash
 git clone https://github.com/souhilabnm/AI-PM-Panel-.git

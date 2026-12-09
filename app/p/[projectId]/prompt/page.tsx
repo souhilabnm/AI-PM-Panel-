@@ -4,6 +4,7 @@ import { promptVersions } from "@/profile/store";
 import { diffLines } from "@/lib/diff";
 import { Badge, Empty, PageHeader, SectionTitle, btn } from "@/ui/ui";
 import { fmtDate } from "@/lib/format";
+import { HistoryForm } from "./history-form";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function PromptPage({ params, searchParams }: { params: Pro
         <Empty title="No system prompt yet" action={<Link href={`${base}/settings`} className={btn.primary}>Open settings</Link>}>
           Add <code className="font-mono text-[12.5px]">system_prompt</code> to bot.yaml (inline text, or a file you upload with it). Each new prompt becomes a version here.
         </Empty>
+        <HistoryForm projectId={project.id} />
       </>
     );
   }
@@ -82,6 +84,7 @@ export default async function PromptPage({ params, searchParams }: { params: Pro
             </>
           )}
           <p className="mt-4 text-sm text-phx-muted">Drafts for guardrails and judge criteria from this prompt are on the <Link href={`${base}/setup`} className="text-phx-link underline underline-offset-2">Setup page</Link>.</p>
+          <HistoryForm projectId={project.id} />
         </section>
       </div>
     </>

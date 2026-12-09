@@ -144,6 +144,7 @@ export function scan(listing: Listing): ScanResult {
   };
   const seenModel = new Set<string>(), seenProv = new Set<string>(), seenTrace = new Set<string>(), seenGuard = new Set<string>();
   let port: string | null = null;
+  let nextRoute = false; // a Next.js route handler: its server listens on 3000 unless the code says otherwise
   const routes: { method: string; route: string; file: string; line: number }[] = [];
 
   for (const e of listing.entries) {
@@ -207,9 +208,15 @@ export function scan(listing: Listing): ScanResult {
       routes.push({ method: m[1].toUpperCase(), route: m[2], file: e.path, line: lineAt(text, m.index!) });
     for (const m of text.matchAll(/@(?:app|router|bp|api|blueprint)\.(post|get|put|route)\(\s*["']([^"']+)["']([^)]*)\)/gi))
       routes.push({ method: m[1].toLowerCase() === "route" ? (/POST/i.test(m[3]) ? "POST" : "GET") : m[1].toUpperCase(), route: m[2], file: e.path, line: lineAt(text, m.index!) });
-    const next = e.path.match(/(?:^|\/)(?:src\/)?app\/(api\/.*)\/route\.(?:ts|js|mjs)$/) ?? e.path.match(/(?:^|\/)pages\/(api\/.*)\.(?:ts|js)$/);
-    if (next && /export\s+(async\s+)?function\s+POST|export\s+(const|async function)\s+POST|req\.method\s*===?\s*["']POST/.test(text))
-      routes.push({ method: "POST", route: "/" + next[1].replace(/\/index$/, ""), file: e.path, line: 1 });
+    // Next.js: a route.ts anywhere under app/. Route groups "(name)" and slots "@name" are not part of the address;
+    // dynamic segments "[id]" become ":id".
+    const next = e.path.match(/(?:^|\/)(?:src\/)?app\/(.*)\/route\.(?:ts|js|mjs)$/) ?? e.path.match(/(?:^|\/)pages\/(api\/.*)\.(?:ts|js)$/);
+    if (next && /export\s+(async\s+)?function\s+POST|export\s+(const|async function)\s+POST|req\.method\s*===?\s*["']POST/.test(text)) {
+      const route = next[1].split("/").filter((s) => s && !/^\(.*\)$/.test(s) && !s.startsWith("@"))
+        .map((s) => s.replace(/^\[+\.{0,3}([^\]]+)\]+$/, ":$1")).join("/").replace(/(^|\/)index$/, "");
+      routes.push({ method: "POST", route: "/" + route, file: e.path, line: lineAt(text, Math.max(0, text.search(/export\s+(?:async\s+function|const)\s+POST/))) });
+      nextRoute = true;
+    }
     for (const m of text.matchAll(/req\.url\s*(?:===?|\.startsWith\()\s*\(?\s*["'`](\/[^"'`]*)["'`]/g))
       routes.push({ method: /req\.method\s*!==?\s*["']POST["']|req\.method\s*===?\s*["']POST["']/.test(text) ? "POST" : "GET", route: m[1], file: e.path, line: lineAt(text, m.index!) });
     const p = text.match(/\b(?:PORT|port)\b[^\n]{0,40}?(\d{4,5})\b/) ?? text.match(/\.listen\(\s*(\d{4,5})/) ?? text.match(/--port[= ](\d{4,5})/);
@@ -219,11 +226,11 @@ export function scan(listing: Listing): ScanResult {
   // Endpoints: POST routes first, chat-like paths first; the URL is a guess the PM confirms.
   const seenRoute = new Set<string>();
   const chatty = (s: string) => (/(chat|message|ask|agent|grade|answer|complet|query|invoke|run|predict)/i.test(s) ? 1 : 0);
-  for (const x of routes.sort((a, b) => (b.method === "POST" ? 1 : 0) - (a.method === "POST" ? 1 : 0) || chatty(b.route) - chatty(a.route))) {
+  for (const x of routes.sort((a, b) => (b.method === "POST" ? 1 : 0) - (a.method === "POST" ? 1 : 0) || chatty(b.route) - chatty(a.route) || (a.route.includes(":") ? 1 : 0) - (b.route.includes(":") ? 1 : 0))) {
     const key = x.method + " " + x.route;
     if (seenRoute.has(key) || /[*:{<]/.test(x.route) && !chatty(x.route)) continue;
     seenRoute.add(key);
-    r.endpoints.push({ ...x, url: x.method === "POST" ? `http://localhost:${port ?? "8000"}${x.route.startsWith("/") ? x.route : "/" + x.route}` : null });
+    r.endpoints.push({ ...x, url: x.method === "POST" ? `http://localhost:${port ?? (nextRoute ? "3000" : "8000")}${x.route.startsWith("/") ? x.route : "/" + x.route}` : null });
   }
 
   // Same prompt found twice (file + code that loads it): keep the best-scored copy.

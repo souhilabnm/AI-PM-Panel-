@@ -113,13 +113,23 @@ export function updateProject(id: string, patch: Partial<Pick<Project, "name" | 
   return p;
 }
 
-/** Removes the project from the registry and deletes its folder. */
+/**
+ * Deletes the project's folder, then removes it from the registry. The folder goes first: if a file in it cannot be
+ * deleted (Windows keeps open files locked), the project stays listed and whole, and the error says why.
+ */
 export function deleteProject(id: string): boolean {
   const reg = readRegistry();
   const next = reg.projects.filter((p) => p.id !== id);
   if (next.length === reg.projects.length) return false;
   closeProjectDb(id);
+  try {
+    fs.rmSync(projectDir(id), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EBUSY" || code === "ENOTEMPTY")
+      throw new Error("A file of this project is still in use, so it was not deleted. Restart the panel and try again.");
+    throw e;
+  }
   writeRegistry({ ...reg, projects: next });
-  fs.rmSync(projectDir(id), { recursive: true, force: true });
   return true;
 }

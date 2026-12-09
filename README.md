@@ -4,7 +4,7 @@ A local panel for product managers, and people learning evals, to **trace, evalu
 Connect your agent's code, bring in its traces, review them, run an LLM judge, check guardrails and see what each model costs.
 Everything stays on your machine.
 
-> Status: private preview for colleagues (milestones M0–M7 and M9–M11 done; M8 installers on the `desktop` branch).
+> Status: private preview (milestones M0–M7 and M9–M11 done, M12 started; M8 installers on the `desktop` branch, current version 0.9.0).
 
 **Two ways to use it**
 - **From the code** (this `main` branch): clone, `npm install`, `npm run dev`. For people comfortable with a terminal, or who want to change the panel.
@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3100 and create a project for your chatbot, or import a `.pmpanel` file a colleague sent you.
+Open http://localhost:3100 and create a project for your agent (one project per agent), or import a `.pmpanel` project file.
 
 For daily use, `npm run build` once, then `npm start`: it is faster than `npm run dev`. To update later: `git pull`, `npm install`, and `npm run build` again.
 
@@ -68,6 +68,7 @@ Files are checked before they apply; a broken file is shown in Settings and igno
 |---|---|
 | Drag and drop | **OTLP JSON** (OpenTelemetry, OpenInference / Phoenix attributes), one request, an array, or JSONL from the file exporter |
 | Drag and drop | **Chat log JSONL or CSV**: one row per message — `conversation_id, role, content, timestamp`, optional `model, input_tokens, output_tokens, latency_ms, language, outcome` |
+| Drag and drop | **Conversation JSON**: one conversation per object (or an array of them) with a `messages` list of `role` / `content`, as most SDKs keep chat state; also under `state`, `conversation`, `chat` or `session`, or as a `request` / `response` pair. Tool calls inside messages become steps. Without times of their own, conversations take the file's date. |
 | Live | OTLP over HTTP with **JSON** encoding to `http://localhost:3100/api/p/<project-id>/otlp/v1/traces` (the Import page shows the exact address). Protobuf is not supported yet. |
 
 Samples are in [`examples/traces`](examples/traces). Every import gives a report: what came in, what is missing and which features that turns off, fields the panel did not map, and problems by line.
@@ -94,6 +95,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Guardrails:** rules from `bot.yaml`, from accepted proposals, or added on the page: word lists (whole words, any case, any script), patterns (regex) and judge rules. Word lists and patterns are checked on every stored turn, on the user's message or the bot's reply; judge rules wait for the Judge (M5). Each hit shows the text around the match and whether the bot's own guardrail blocked it. The panel only detects, it never blocks. Every change to the active rules is kept as a version.
 - **Setup:** the panel proposes prices for unpriced models, roles for model calls with none, outcomes found in traces, and guardrail checks and judge criteria drafted from the system prompt (by simple sentence rules, no model). Nothing is active until you accept it, after editing if you like; rejected proposals can be reopened.
 - **Prompt:** every system prompt version, with a line-by-line diff between any two.
+- **Version history:** past prompts and guardrail sets, each with its real date and note, can be imported from one JSON file (Prompt page → Import version history). They are added as history only: the current prompt and the active rules do not change, and importing the same file again adds nothing.
 
 ## Judge and evals
 
@@ -122,6 +124,7 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 - **Import** (projects page → Import a project) adds the file as a new project; nothing on that machine is replaced. A file from a newer panel asks you to update first.
 - **Never in the file:** API keys and tokens. The project only stores the *names* of the environment variables, so each person keeps their own `.env.local`.
 - **Backups:** your projects live in `data/` (or `PM_PANEL_DATA_DIR`). Exporting is the simplest backup.
+- **Delete** (Settings → Delete this project, or **Delete…** next to a project on the projects page): type the project's name to confirm. It removes the project and all its data on this machine and cannot be undone, so export first if you want a copy.
 
 ## Troubleshooting
 
@@ -143,6 +146,10 @@ The panel uses one small design system in `src/ui/` (tokens in `app/globals.css`
 | M6 | Linked chatbot, test runs, model comparison ✅ |
 | M7 | Project export / import, colleague-ready ✅ |
 | M8 | Desktop installers (Windows, Mac): on the `desktop` branch |
+| M9 | Connect your agent: code scan and `agent.yaml` draft ✅ |
+| M10 | Claude Code helpers: skills, panel API, "Your path" ✅ |
+| M11 | Customization (`custom/`) ✅ |
+| M12 | Any agent: non-chat test cases, expected outputs, agent types (started: agent types, conversation JSON import) |
 
 ## Development
 
